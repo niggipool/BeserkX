@@ -1,0 +1,63 @@
+import express from "express";
+import userModel from "../models/user.js";
+import jwt from "jsonwebtoken";
+
+const router = express.Router();
+const JWT_SECRET = process.env.JWT_SECRET;
+const JWT_EXPIRES = process.env.JWT_EXPIRES;
+
+const signToken = (id) =>
+  jwt.sign({ id }, JWT_SECRET, { expiresIn: JWT_EXPIRES });
+
+// signup route
+router.post("/signup", async (req, res) => {
+  try {
+    const { name, email, password } = req.body;
+    if (!name || !email || !password)
+      return res
+        .status(400)
+        .json({ error: "Name, email, and password are required" });
+
+    const existing = await userModel.findOne({ email });
+    if (existing) {
+      return res.status(409).json({ error: "Email already in use" });
+    }
+
+    const user = new userModel({
+      name,
+      email,
+      password,
+    });
+
+    const savedUser = await user.save();
+    const token = signToken(savedUser._id);
+
+    res.status(201).json({ token, user: savedUser });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.post("/signin", async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    if (!email || !password)
+      return res.status(400).json({ error: "Email and password required" });
+    const user = await userModel.findOne({ email });
+    if (!user) {
+      return res.status(400).json({ msg: "Invalid user" });
+    }
+
+    const isMatch = await user.matchPassword(password);
+    if (!isMatch) {
+      return res.status(400).json({ msg: "Invalid user" });
+    }
+
+    const token = signToken(user._id);
+    res.status(200).json({ token, user });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+export default router;
