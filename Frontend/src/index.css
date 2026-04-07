@@ -1,0 +1,16 @@
+@import "tailwindcss";
+.berserk-font {
+  font-family: 'Nosifer', cursive;
+  letter-spacing: 2px;
+  text-shadow: 0 0 10px rgba(120, 0, 0, 0.8),
+               0 0 20px rgba(120, 0, 0, 0.6);
+}
+.blood-font {
+  font-family: 'Bloodstain', cursive;
+  letter-spacing: 2px;
+  color: #7a0000;
+  text-shadow:
+    0 0 8px rgba(120, 0, 0, 0.9),
+    0 0 20px rgba(120, 0, 0, 0.6),
+    0 0 40px rgba(120, 0, 0, 0.4);
+}
