@@ -1,6 +1,7 @@
 import express from "express";
 import userModel from "../models/user.js";
 import jwt from "jsonwebtoken";
+import { authMiddleware } from "../middleware/auth.js";
 
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -36,6 +37,11 @@ router.post("/signup", async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
+});
+
+router.get("/me", authMiddleware, (req, res) => {
+  res.json({ user: req.user });
+  console.log("MIDDLEWARE HIT");
 });
 
 router.post("/signin", async (req, res) => {
