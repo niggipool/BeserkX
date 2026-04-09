@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API = axios.create({ baseURL: "/api" });
+const API = axios.create({ baseURL: "http://localhost:5000/api" });
 
 API.interceptors.request.use((config) => {
   const token = localStorage.getItem("BerserkX_token");
@@ -14,7 +14,7 @@ API.interceptors.response.use(
     if (err.response?.status === 401) {
       localStorage.removeItem("BerserkX_token");
       localStorage.removeItem("BerserkX_user");
-      window.location.href = "/signup";
+ 
     }
     return Promise.reject(err);
   },

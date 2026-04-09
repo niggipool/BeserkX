@@ -42,10 +42,12 @@ router.post("/signup", async (req, res) => {
 router.get("/me", authMiddleware, (req, res) => {
   res.json({ user: req.user });
   console.log("MIDDLEWARE HIT");
+  console.log("AUTH HEADER:", req.headers.authorization);
 });
 
 router.post("/signin", async (req, res) => {
   try {
+    console.log("signin hit");
     const { email, password } = req.body;
     if (!email || !password)
       return res.status(400).json({ error: "Email and password required" });

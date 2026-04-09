@@ -3,9 +3,11 @@ import express, { json } from "express";
 import axios from "axios";
 import connectDB from "./config/db.js";
 import authRoutes from "./routes/auth.js";
+import cors from "cors";
 
 const app = express();
-const port = 3000;
+const port = 5000;
+app.use(cors());
 
 connectDB();
 

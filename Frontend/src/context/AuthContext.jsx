@@ -1,8 +1,8 @@
-
 import API from "../api/axios";
 import { useState } from "react";
 import { useEffect } from "react";
 import { createContext } from "react";
+import { useContext } from "react";
 
 export const AuthContext = createContext();
 
@@ -29,6 +29,7 @@ export const AuthProvider = ({ children }) => {
 
   const signin = async (FormData) => {
     try {
+      console.log("signin hit");
       const res = await API.post("/auth/signin", FormData);
       localStorage.setItem("BerserkX_token", res.data.token);
       setUser(res.data.user);
@@ -42,8 +43,8 @@ export const AuthProvider = ({ children }) => {
   };
   //signup
   const signup = async (FormData) => {
-    const res = await API.post("/auth/me", FormData);
     try {
+      const res = await API.post("/auth/signup", FormData);
       localStorage.setItem("BerserkX_token", res.data.token);
       setUser(res.data.user);
       return { success: true };
@@ -67,3 +68,5 @@ export const AuthProvider = ({ children }) => {
     </AuthContext.Provider>
   );
 };
+
+export const useAuth = () => useContext(AuthContext);
