@@ -6,6 +6,8 @@ import Signin from "./pages/Signin";
 import Dashboard from "./pages/Dashboard";
 import { useAuth } from "./context/AuthContext";
 import AuthSkeleton from "./Components/AuthSkeleton";
+import Workouts from "./pages/Workouts";
+import Layout from "./Components/Layout";
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
@@ -24,6 +26,7 @@ function PublicRoute({ children }) {
 const App = () => {
   return (
     <div>
+      <Background />
       <Routes>
         <Route
           path="/signup"
@@ -42,15 +45,31 @@ const App = () => {
             </PublicRoute>
           }
         />
-
         <Route
-          path="/dashboard"
+          path="/"
           element={
             <ProtectedRoute>
-              <Dashboard />
+              <Layout />
             </ProtectedRoute>
           }
-        />
+        >
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <Dashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/workout"
+            element={
+              <ProtectedRoute>
+                <Workouts />
+              </ProtectedRoute>
+            }
+          />
+        </Route>
       </Routes>
     </div>
   );

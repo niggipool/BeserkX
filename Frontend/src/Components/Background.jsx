@@ -3,7 +3,7 @@ import React from "react";
 const Background = () => {
   return (
     <div>
-      <div className="absolute h-screen w-full">
+      <div >
         <img
           src="/bg-black-beserk.jpg"
           alt=""

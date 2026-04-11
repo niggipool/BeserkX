@@ -14,7 +14,6 @@ API.interceptors.response.use(
     if (err.response?.status === 401) {
       localStorage.removeItem("BerserkX_token");
       localStorage.removeItem("BerserkX_user");
- 
     }
     return Promise.reject(err);
   },
