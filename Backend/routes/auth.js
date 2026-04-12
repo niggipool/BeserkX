@@ -2,6 +2,7 @@ import express from "express";
 import userModel from "../models/user.js";
 import jwt from "jsonwebtoken";
 import { authMiddleware } from "../middleware/auth.js";
+import axios from "axios";
 
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -23,11 +24,16 @@ router.post("/signup", async (req, res) => {
     if (existing) {
       return res.status(409).json({ error: "Email already in use" });
     }
+    const imgRes = await axios.get(
+      "https://api.thecatapi.com/v1/images/search",
+    );
+    const profilePic = imgRes.data[0].url;
 
     const user = new userModel({
       name,
       email,
       password,
+      profilePic,
     });
 
     const savedUser = await user.save();

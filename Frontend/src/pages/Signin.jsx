@@ -28,7 +28,7 @@ const Signin = () => {
   return (
     <div>
       
-      <div className="h-screen flex justify-center bg-black text-[#d4c8c8]">
+      <div className="h-screen flex justify-center  bg-black text-[#d4c8c8]">
         <div className="flex flex-col justify-center p-10 relative">
           <h1 className="font-semibold text-white text-xl">ENTER THE BRAND</h1>
 

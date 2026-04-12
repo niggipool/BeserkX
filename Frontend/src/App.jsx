@@ -8,6 +8,7 @@ import { useAuth } from "./context/AuthContext";
 import AuthSkeleton from "./Components/AuthSkeleton";
 import Workouts from "./pages/Workouts";
 import Layout from "./Components/Layout";
+import Profile from "./pages/Profile";
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
@@ -62,10 +63,18 @@ const App = () => {
             }
           />
           <Route
-            path="/workout"
+            path="/workouts"
             element={
               <ProtectedRoute>
                 <Workouts />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <Profile />
               </ProtectedRoute>
             }
           />
