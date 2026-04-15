@@ -18,6 +18,9 @@ const Layout = () => {
     { name: "Training Grounds", path: "/workouts" },
     { name: "War Records", path: "/progress" },
     { name: "Fuel of War", path: "/calories" },
+    { name: "Training Grounds", path: "/builder" },
+
+    
   ];
 
   return (
@@ -64,7 +67,10 @@ const Layout = () => {
           >
             The Warrior
           </button>
-          <button className="text-left px-4 py-2 hover:bg-red-800/30 rounded">
+          <button
+            className="text-left px-4 py-2 hover:bg-red-800/30 rounded"
+            onClick={() => navigate("/settings")}
+          >
             Forge Settings
           </button>
           <div className="flex items-center">

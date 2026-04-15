@@ -9,6 +9,8 @@ import AuthSkeleton from "./Components/AuthSkeleton";
 import Workouts from "./pages/Workouts";
 import Layout from "./Components/Layout";
 import Profile from "./pages/Profile";
+import { Settings } from "lucide-react";
+import Builder from "./pages/Builder";
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
@@ -75,6 +77,23 @@ const App = () => {
             element={
               <ProtectedRoute>
                 <Profile />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/settings"
+            element={
+              <ProtectedRoute>
+                {" "}
+                <Settings />{" "}
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/builder"
+            element={
+              <ProtectedRoute>
+                <Builder />
               </ProtectedRoute>
             }
           />
