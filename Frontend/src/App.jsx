@@ -11,6 +11,7 @@ import Layout from "./Components/Layout";
 import Profile from "./pages/Profile";
 import { Settings } from "lucide-react";
 import Builder from "./pages/Builder";
+import MuscleBuilder from "./pages/MuscleBuilder";
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
@@ -97,6 +98,18 @@ const App = () => {
               </ProtectedRoute>
             }
           />
+
+          <Route
+            path="/builder/:id"
+            element={
+              <ProtectedRoute>
+                <MuscleBuilder />
+              </ProtectedRoute>
+            }
+          />
+
+
+          
         </Route>
       </Routes>
     </div>

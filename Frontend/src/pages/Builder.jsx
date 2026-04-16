@@ -25,7 +25,7 @@ const Builder = () => {
         {MUSCLE_GROUPS.map((m) => (
           <div
             key={m.key}
-            onClick={() => navigate(`/workouts/${m.key}`)}
+            onClick={() => navigate(`/builder/${m.key}`)}
             className="cursor-pointer bg-[#0f0f13] border border-red-900 rounded-xl p-25 text-center hover:shadow-[0_0_20px_rgba(120,0,0,0.5)] transition"
           >
             <h2 className="text-lg">{m.label}</h2>
