@@ -18,7 +18,7 @@ const Layout = () => {
     { name: "Training Grounds", path: "/workouts" },
     { name: "War Records", path: "/progress" },
     { name: "Fuel of War", path: "/calories" },
-    { name: "Training Grounds", path: "/builder" },
+    { name: "Training Techniques", path: "/builder" },
 
     
   ];

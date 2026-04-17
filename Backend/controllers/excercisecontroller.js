@@ -16,6 +16,7 @@ export const seedFromCSV = async (req, res) => {
         secondary_muscle: ex.secondary_muscle?.toLowerCase().trim(),
         video: ex.video?.trim(),
         thumbnail: ex.thumbnail?.trim(),
+        level: ex.level?.trim(),
       }))
       .filter((ex) => {
         // ❌ remove empty

@@ -7,6 +7,7 @@ const exerciseSchema = new mongoose.Schema({
   secondary_muscle: String,
   video: String,
   thumbnail: String,
+  level: String,
 });
 
 const Exercise = mongoose.model("Exercise", exerciseSchema);

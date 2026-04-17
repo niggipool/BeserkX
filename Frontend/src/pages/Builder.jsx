@@ -18,7 +18,7 @@ const Builder = () => {
   return (
     <div className="relative p-6 text-[#d4c8c8]">
       <h1 className="text-2xl text-red-700 mb-6">
-        Training Grounds
+        Training Techniques
       </h1>
 
       <div className="grid grid-cols-2 md:grid-cols-3 gap-6">

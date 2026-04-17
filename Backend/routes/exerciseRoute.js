@@ -65,13 +65,20 @@ router.get("/exercises/:muscle", async (req, res) => {
 
   try {
     const muscles = muscleGroups[muscle];
-    console.log(muscles);
 
     const data = await Exercise.find({
-      primary_muscle: {
-        $in: muscles.map((m) => new RegExp(m, "i")),
-      },
-    });
+      $and: [
+        {
+          primary_muscle: {
+            $in: muscles.map((m) => new RegExp(`^${m}$`, "i")),
+          },
+        },
+        {
+          primary_muscle: { $not: /,/ }, // 🚀 exclude full body
+        },
+      ],
+    }).limit(100);
+
     res.json(data);
   } catch (err) {
     res.status(500).json({ error: err.message });

@@ -6,6 +6,7 @@ const Background = () => {
       <img
         src="/bg-black-beserk.jpg"
         alt=""
+        draggable="false"
         className="absolute top-1/2 left-1/2 w-full h-full object-cover -translate-x-1/2 -translate-y-1/2 opacity-15"
       />
     </div>
