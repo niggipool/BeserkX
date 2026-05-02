@@ -121,3 +121,9 @@
     0 0 40px #ff0000,
     0 0 80px #ff0000;
 }
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}

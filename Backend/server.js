@@ -5,6 +5,7 @@ import connectDB from "./config/db.js";
 import authRoutes from "./routes/auth.js";
 import cors from "cors";
 import exerciseRoute from "./routes/exerciseRoute.js";
+import workoutRoute from "./routes/workoutRoute.js";
 
 const app = express();
 const port = 5000;
@@ -17,6 +18,7 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use("/api/auth", authRoutes);
 app.use("/api", exerciseRoute);
+app.use("/api/workouts", workoutRoute);
 
 app.listen(port, "0.0.0.0", () => {
   console.log(`Server running on port ${port}`);

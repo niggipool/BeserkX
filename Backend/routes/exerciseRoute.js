@@ -85,4 +85,34 @@ router.get("/exercises/:muscle", async (req, res) => {
   }
 });
 
+router.get("/exercises", async (req, res) => {
+  const { name = "" } = req.query;
+
+  try {
+    const result = await Exercise.find({
+      name: { $regex: name, $options: "i" },
+    });
+
+    const sorted = result.sort((a, b) => {
+      const aName = a.name.toLowerCase();
+      const bName = b.name.toLowerCase();
+      const query = name.toLowerCase();
+
+      // exact match first
+      if (aName === query) return -1;
+      if (bName === query) return 1;
+
+      // starts with query next
+      if (aName.startsWith(query) && !bName.startsWith(query)) return -1;
+      if (!aName.startsWith(query) && bName.startsWith(query)) return 1;
+
+      // otherwise keep default
+      return 0;
+    });
+
+    res.json(sorted);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 export default router;

@@ -1,0 +1,33 @@
+import Workout from "../models/workout.js";
+
+export const createWorkout = async (req, res) => {
+  try {
+    console.log("BODY:", req.body);
+    console.log("USER", req.user.id);
+    const { workoutName, exercises } = req.body;
+
+    const cleanedExercises = exercises.map((ex) => ({
+      ...ex,
+      sets: ex.sets.filter((set) => set.done === true),
+    }));
+
+    const workout = await Workout.create({
+      user: req.user.id,
+      workoutName,
+      exercises: cleanedExercises,
+    });
+
+    res.status(201).json(workout);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+export const getWorkout = async (req, res) => {
+  try {
+    const workouts = await Workout.find({ user: req.user.id });
+    res.json(workouts);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};

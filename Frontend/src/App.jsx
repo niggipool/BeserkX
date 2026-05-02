@@ -12,6 +12,7 @@ import Profile from "./pages/Profile";
 import { Settings } from "lucide-react";
 import Builder from "./pages/Builder";
 import MuscleBuilder from "./pages/MuscleBuilder";
+import Progress from "./pages/Progress";
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
@@ -108,8 +109,14 @@ const App = () => {
             }
           />
 
-
-          
+          <Route
+            path="/progress/"
+            element={
+              <ProtectedRoute>
+                <Progress />
+              </ProtectedRoute>
+            }
+          />
         </Route>
       </Routes>
     </div>

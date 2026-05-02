@@ -31,10 +31,10 @@ const Layout = () => {
         <div>
           <div className="flex items-center px-6 py-4 border-b border-red-900">
             <img className="h-10 w-10 mr-2 " src="/b.svg" alt="" />
-            <h1 className="text-2xl font-bold text-red-800 tracking-wide transition hover:text-red-600 hover:drop-shadow-[0_0_10px_rgba(120,0,0,0.8)] ">
+            <h1 className="text-2xl font-bold text-red-900 tracking-wide transition hover:text-red-600 hover:drop-shadow-[0_0_10px_rgba(120,0,0,0.8)] ">
               BERSERK
-              <span className="text-3xl ml-1 drop-shadow-[0_0_10px_rgba(120,0,0,0.9)]">
-                X
+              <span className="text-3xl drop-shadow-[0_0_10px_rgba(120,0,0,0.9)]">
+                 X
               </span>
             </h1>
           </div>
