@@ -91,7 +91,7 @@ router.get("/exercises", async (req, res) => {
   try {
     const result = await Exercise.find({
       name: { $regex: name, $options: "i" },
-    });
+    }).limit(10);
 
     const sorted = result.sort((a, b) => {
       const aName = a.name.toLowerCase();

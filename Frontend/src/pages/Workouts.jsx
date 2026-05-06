@@ -1,18 +1,27 @@
 import React, { useState, useEffect } from "react";
-import { CircleAlert, Check, EllipsisVertical } from "lucide-react";
+import {
+  CircleAlert,
+  Check,
+  EllipsisVertical,
+  X,
+  Helicopter,
+  Trash,
+} from "lucide-react";
 import API from "../api/axios";
 import { useRef } from "react";
 import SelectedExerciseCard from "../Components/SelectedExerciseCard";
 
 /* -------------------- Exercise Card -------------------- */
-const ExerciseCard = ({ exercise, updateExercise }) => {
+const ExerciseCard = ({ exercise, updateExercise, onDelete, onDuplicate }) => {
   const [setCount, setSetCount] = useState(1);
   const [menuOpen, setMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [results, setResults] = useState([]);
   const [showDropdown, setShowDropdown] = useState(false);
   const dropdownRef = useRef(null);
-  const [selectedExercise, setSelectedExercise] = useState(null);
+  const [selectedExercise, setSelectedExercise] = useState(
+    exercise.selectedExercise || null,
+  );
   const [showExerciseCard, setShowExerciseCard] = useState(false);
 
   const [setInput, setSetInput] = useState({
@@ -39,16 +48,30 @@ const ExerciseCard = ({ exercise, updateExercise }) => {
   };
 
   const searchExercise = async (search) => {
+    if (!search.trim()) {
+      setResults([]);
+      return;
+    }
     try {
       const res = await API.get("/exercises", {
-        params: { name: search },
+        params: { name: search, limit: 10 },
       });
       setResults(res.data);
-      console.log(results);
     } catch (err) {
       console.error(err);
     }
   };
+
+  useEffect(() => {
+    const delay = setTimeout(() => {
+      searchExercise(search);
+    }, 300);
+
+    return () => clearTimeout(delay);
+  }, [search]);
+
+  // click outside dropdown
+
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
@@ -61,9 +84,18 @@ const ExerciseCard = ({ exercise, updateExercise }) => {
   }, []);
 
   useEffect(() => {
-    console.log(selectedExercise);
-    setShowExerciseCard(true);
-  }, [selectedExercise]);
+    if (exercise.selectedExercise) {
+      setSelectedExercise(exercise.selectedExercise);
+      setShowExerciseCard(true);
+    }
+  }, [exercise.selectedExercise]);
+
+  useEffect(() => {
+    if (exercise.name) {
+      setSearch(exercise.name);
+      setShowExerciseCard(true);
+    }
+  }, [exercise.name]);
 
   return (
     <div className="border border-red-900/70 p-4 mt-4 rounded-xl bg-[#0b0b0f] shadow-[0_0_20px_rgba(120,0,0,0.2)]">
@@ -100,16 +132,26 @@ const ExerciseCard = ({ exercise, updateExercise }) => {
                     onClick={() => {
                       setSelectedExercise(item);
                       setSearch(item.name);
-                      updateExercise({ ...exercise, name: item.name });
+                      updateExercise({
+                        ...exercise,
+                        name: item.name,
+                        selectedExercise: item,
+                      });
                       setResults([]);
                       setShowDropdown(false);
                     }}
                   >
-                    <img
-                      src={item.thumbnail}
-                      alt=""
-                      className="rounded-[50%] h-13 w-13 text-center bg-white"
-                    />
+                    <div className="h-13 w-13 rounded-full bg-white flex items-center justify-center">
+                      {item.thumbnail ? (
+                        <img
+                          src={item.thumbnail}
+                          alt=""
+                          className="h-full w-full object-contain rounded-full"
+                        />
+                      ) : (
+                        <span className="text-xs text-gray-500">No Img</span>
+                      )}
+                    </div>
                     <span className="text-xl">{item.name}</span>
                   </div>
                 ))}
@@ -128,38 +170,60 @@ const ExerciseCard = ({ exercise, updateExercise }) => {
         {/* MENU */}
         {menuOpen && (
           <div className="absolute right-0 top-full mt-2 bg-[#0b0b0f] border border-red-900/60 rounded-lg shadow-[0_0_15px_rgba(120,0,0,0.4)] w-36 z-10">
-            <button className="block w-full px-3 py-2 hover:bg-red-900/30">
+            <button
+              onClick={() => {
+                onDelete();
+                setMenuOpen(false);
+              }}
+              className="block w-full px-3 py-2 hover:bg-red-900/30"
+            >
               Delete
             </button>
-            <button className="block w-full px-3 py-2 hover:bg-red-900/30">
+            <button
+              className="block w-full px-3 py-2 hover:bg-red-900/30"
+              onClick={() => {
+                onDuplicate();
+                setMenuOpen(false);
+              }}
+            >
               Duplicate
             </button>
           </div>
         )}
       </div>
 
-      <div className="flex items-center py-2 mb-2 bg-[#121217] border border-red-800 w-fit px-3 rounded-lg">
-        {showExerciseCard && (
+      {showExerciseCard && selectedExercise && (
+        <div className="relative w-fit  ">
           <SelectedExerciseCard selectedExercise={selectedExercise} />
-        )}
-      </div>
+          <button
+            className="absolute top-1 right-1"
+            onClick={() => setShowExerciseCard(false)}
+          >
+            <X size={17} />
+          </button>
+        </div>
+      )}
 
-      {/* Header */}
-      <div className="mb-2 flex gap-6 text-xs tracking-wider text-red-700 opacity-80">
-        <span className="w-10 text-center">STRIKE</span>
-        <span className="w-16 text-center">HITS</span>
-        <span className="w-20 text-center">BURDEN</span>
-        <span className="w-16 text-center">MARK</span>
+      <div className="mb-3 grid grid-cols-[0.5fr_1fr_1fr_0.7fr] md:grid-cols-4 gap-2 md:gap-4 text-[10px] md:text-xs tracking-wider text-red-700 opacity-80 px-1">
+        <span className="text-center">STRIKE</span>
+        <span className="text-center">HITS</span>
+        <span className="text-center">BURDEN</span>
+        <span className="text-center">MARK</span>
       </div>
 
       {/* Sets */}
       {exercise.sets.map((set, i) => (
-        <div key={i} className="flex gap-6 mb-1 items-center">
-          <span className="w-10 text-center">{i + 1}.</span>
-          <span className="w-16 text-center">{set.reps}hello</span>
-          <span className="w-20 text-center">{set.weight}</span>
+        <div
+          key={i}
+          className="grid  grid-cols-[0.5fr_1fr_1fr_0.7fr] md:grid-cols-4 gap-2 md:gap-4 mb-2 items-center px-1"
+        >
+          <span className="text-center">{i + 1}.</span>
 
-          <span className="w-16 flex items-center justify-center">
+          <span className="text-center">{set.reps}</span>
+
+          <span className="text-center">{set.weight}</span>
+
+          <span className="flex items-center justify-center">
             {set.done ? (
               <Check className="text-red-700 drop-shadow-[0_0_6px_rgba(160,0,0,0.8)]" />
             ) : (
@@ -168,8 +232,13 @@ const ExerciseCard = ({ exercise, updateExercise }) => {
                 checked={set.done}
                 onChange={() => {
                   const updatedSets = [...exercise.sets];
+
                   updatedSets[i].done = true;
-                  updateExercise({ ...exercise, sets: updatedSets });
+
+                  updateExercise({
+                    ...exercise,
+                    sets: updatedSets,
+                  });
                 }}
                 className="accent-red-900"
               />
@@ -179,15 +248,15 @@ const ExerciseCard = ({ exercise, updateExercise }) => {
       ))}
 
       {/* Add Set */}
-      <div className="flex gap-6 mt-3 items-center">
-        <span className="px-2 py-1 w-10 text-center">{setCount}</span>
+      <div className="grid grid-cols-[0.5fr_1fr_1fr_0.7fr] md:grid-cols-4 gap-2 md:gap-4 mt-4 items-center px-1">
+        <span className="text-center">{setCount}</span>
 
         <input
           placeholder="6"
           type="number"
           value={setInput.reps}
           onChange={(e) => setSetInput({ ...setInput, reps: e.target.value })}
-          className="bg-[#121217] px-2 py-1 w-16 rounded text-center border border-red-900/40"
+          className="bg-[#121217] w-full rounded text-center border border-red-900/40 py-1"
         />
 
         <input
@@ -195,12 +264,18 @@ const ExerciseCard = ({ exercise, updateExercise }) => {
           type="number"
           value={setInput.weight}
           onChange={(e) => setSetInput({ ...setInput, weight: e.target.value })}
-          className="bg-[#121217] px-2 py-1 w-20 rounded text-center border border-red-900/40"
+          className="bg-[#121217]  w-full rounded text-center border border-red-900/40 py-1"
         />
 
         <button
           onClick={addSet}
-          className="border border-red-900/70 px-3 py-1 w-20 hover:bg-red-900/30 transition"
+          className="border
+  border-red-900/70
+  w-full
+  hover:bg-red-900/30
+  transition
+  py-2
+  text-xs md:text-sm "
         >
           + Strike
         </button>
@@ -214,8 +289,68 @@ const Workouts = () => {
   const [showDialog, setShowDialog] = useState(false);
   const [workoutName, setWorkoutName] = useState("");
   const [error, setError] = useState("");
-  const [showWorkout, setShowWorkout] = useState(false);
+  const [showWorkout, setShowWorkout] = useState(() => {
+    return !!localStorage.getItem("workoutStart");
+  });
   const [exercises, setExercises] = useState([]);
+  const [startTime, setStartTime] = useState(null);
+  const [showDiscardWorkout, setShowDiscardWorkout] = useState(false);
+  const [elapsedTime, setElapsedTime] = useState(() => {
+    const savedStart = localStorage.getItem("workoutStart");
+    return savedStart ? Date.now() - Number(savedStart) : 0;
+  });
+  const [timerRunning, setTimerRunning] = useState(false);
+  const [volume, setVolume] = useState(0);
+  const [sets, setSets] = useState(0);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("workoutStart");
+    if (saved) {
+      setStartTime(Number(saved));
+    }
+  }, []);
+
+  useEffect(() => {
+    const savedStart = localStorage.getItem("workoutStart");
+    const savedExercises = localStorage.getItem("currentWorkout");
+    const savedName = localStorage.getItem("workoutName");
+
+    if (savedName) {
+      setWorkoutName(savedName);
+    }
+
+    if (savedStart) {
+      const start = Number(savedStart);
+
+      setStartTime(Number(savedStart));
+      setTimerRunning(true);
+      setShowWorkout(true);
+      setElapsedTime(Date.now() - start);
+    }
+
+    if (savedExercises) {
+      const parsed = JSON.parse(savedExercises);
+
+      setExercises(parsed);
+
+      // 🔥 CALCULATE volume immediately
+      const result = parsed.reduce(
+        (acc, ex) => {
+          ex.sets.forEach((s) => {
+            if (s.done) {
+              acc.volume += s.weight * s.reps;
+              acc.sets += 1;
+            }
+          });
+          return acc;
+        },
+        { volume: 0, sets: 0 },
+      );
+
+      setVolume(result.volume);
+      setSets(result.sets);
+    }
+  }, []);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -224,7 +359,7 @@ const Workouts = () => {
       setError(
         <span className="flex gap-1 items-center">
           <CircleAlert className="w-4 h-4" />
-          Name is required
+          Name is requireda
         </span>,
       );
       return;
@@ -233,61 +368,241 @@ const Workouts = () => {
     setError("");
     setShowDialog(false);
     setShowWorkout(true);
+
+    //timer
+    const start = Date.now();
+    localStorage.setItem("workoutStart", start);
+    setStartTime(start);
+    setTimerRunning(true);
+    localStorage.setItem("workoutName", workoutName);
   };
 
+  useEffect(() => {
+    let interval;
+
+    if (timerRunning && startTime) {
+      interval = setInterval(() => {
+        setElapsedTime(Date.now() - startTime);
+      }, 1000);
+    }
+
+    return () => clearInterval(interval);
+  }, [timerRunning, startTime]);
+
   const addExercise = () => {
-    setExercises([...exercises, { id: Date.now(), name: "", sets: [] }]);
+    const newList = [
+      ...exercises,
+      { id: Date.now(), name: "", sets: [], selectedExercise: null },
+    ];
+
+    setExercises(newList);
+    localStorage.setItem("currentWorkout", JSON.stringify(newList));
   };
 
   const updateExercise = (id, updated) => {
-    setExercises(exercises.map((ex) => (ex.id === id ? updated : ex)));
+    setExercises((prev) => {
+      const updatedList = prev.map((ex) => (ex.id === id ? updated : ex));
+
+      localStorage.setItem("currentWorkout", JSON.stringify(updatedList));
+
+      // 🔥 calculate volume HERE (always correct)
+      const result = updatedList.reduce(
+        (acc, ex) => {
+          ex.sets.forEach((s) => {
+            if (s.done) {
+              acc.volume += s.weight * s.reps;
+              acc.sets += 1;
+            }
+          });
+          return acc;
+        },
+        { volume: 0, sets: 0 },
+      );
+
+      setVolume(result.volume);
+      setSets(result.sets);
+
+      return updatedList;
+    });
+  };
+
+  const deleteExercise = (id) => {
+    setExercises((prev) => {
+      const updated = prev.filter((ex) => ex.id !== id);
+      localStorage.setItem("currentWorkout", JSON.stringify(updated));
+      return updated;
+    });
+  };
+
+  const duplicateExercise = (exercise) => {
+    setExercises((prev) => {
+      const newExercise = {
+        ...exercise,
+        id: Date.now(),
+        sets: exercise.sets.map((s) => ({ ...s })),
+        selectedExercise: exercise.selectedExercise,
+      };
+
+      const updated = [...prev, newExercise];
+
+      // ✅ SAVE to localStorage
+      localStorage.setItem("currentWorkout", JSON.stringify(updated));
+
+      return updated;
+    });
   };
 
   const endWorkout = async () => {
-    const workoutData = { workoutName, exercises };
+    const workoutData = {
+      workoutName,
+      exercises,
+      volume,
+      duration: formatTime(elapsedTime),
+    };
 
     try {
       const res = await API.post("/workouts", workoutData);
+      setTimerRunning(false);
+      setStartTime(null);
+      setElapsedTime(0);
       setShowWorkout(false);
       setExercises([]);
       setWorkoutName("");
+      setVolume(0);
+      setSets(0);
+      localStorage.removeItem("workoutStart");
+      localStorage.removeItem("currentWorkout");
+      localStorage.removeItem("workoutName");
     } catch (err) {
       console.error(err);
     }
   };
+  const formatTime = (ms) => {
+    const totalSeconds = Math.floor(ms / 1000);
+
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    if (hours > 0) {
+      return `${hours}h ${minutes}m`;
+    }
+
+    return `${minutes}m ${seconds.toString().padStart(2, "0")}s`;
+  };
+  const discardWorkout = () => {
+    setTimerRunning(false);
+    setStartTime(null);
+    setElapsedTime(0);
+    setShowWorkout(false);
+    setExercises([]);
+    setWorkoutName("");
+    setVolume(0);
+    setSets(0);
+
+    localStorage.removeItem("workoutStart");
+    localStorage.removeItem("currentWorkout");
+    localStorage.removeItem("workoutName");
+
+    setShowDiscardWorkout(false);
+    setShowDialog(false);
+  };
+  const DiscardWorkoutModal = () => {
+    return (
+      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div className="bg-[#0a0a0a] p-5 rounded-lg w-80 border border-red-900">
+          <h2 className="text-red-700 mb-4">DISCARD WORKOUT?</h2>
+
+          <div className="flex justify-end gap-2 mt-3">
+            <button
+              onClick={() => setShowDiscardWorkout(false)}
+              className="px-3 py-1 border"
+            >
+              Cancel
+            </button>
+
+            <button
+              onClick={discardWorkout}
+              className="px-3 py-1 bg-red-900 text-black"
+            >
+              YES
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  };
 
   return (
-    <div className="relative p-6 bg-black min-h-screen text-[#d4c8c8]">
+    <div className="relative p-2 md:p-6 bg-transparent min-h-screen text-[#d4c8c8] ">
       {/* HEADER */}
-      <div className="flex justify-between">
-        <h1 className="text-3xl text-red-700 tracking-wide berserk-font">
-          BATTLE LOG
+      <div className="flex flex-col">
+        <h1 className="p-4 md:px-1 text-4xl text-red-700 tracking-wide berserk-font leading-none">
+          BATTLE
+          <span className=" mt-1 md:mt-0 block md:inline"> LOG</span>
         </h1>
 
-        <button
-          className="py-2 px-5 border border-red-900 rounded-xl hover:bg-red-900/30 transition"
-          onClick={() => setShowDialog(true)}
-        >
-          Begin Ritual
-        </button>
+        {!showWorkout && (
+          <div className="flex justify-center items-center flex-1 min-h-[67vh] md:min-h- 0">
+            <button
+              className="py-3 px-7 border border-red-900 rounded-xl hover:bg-red-900/30 transition"
+              onClick={() => {
+                setShowDialog(true);
+              }}
+            >
+              Begin Ritual
+            </button>
+          </div>
+        )}
       </div>
 
       {/* ACTIVE WORKOUT */}
       {showWorkout && (
-        <div className="mt-10 border border-red-900/60 p-6 rounded-xl bg-[#0b0b0f] shadow-[0_0_25px_rgba(120,0,0,0.25)]">
-          <div className="flex justify-between mb-6">
-            <h1 className="text-2xl capitalize text-red-700">{workoutName}</h1>
-          </div>
+        <div className="mt-10 border relative border-red-900/60 p-3 md:p-6 rounded-xl bg-[#0b0b0f] shadow-[0_0_25px_rgba(120,0,0,0.25)]">
+          {showDiscardWorkout && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+              <DiscardWorkoutModal />
+            </div>
+          )}
+          <div className="flex flex-col gap-3 md:mt-4 md:flex-row md:justify-between">
+            <div className="flex justify-between items-center md:block">
+              <h1 className="text-2xl capitalize text-red-700">
+                {workoutName}
+              </h1>
 
+              <span
+                className="
+      p-1 hover:text-red-500
+      md:absolute md:top-2 md:right-2
+    "
+                onClick={() => setShowDiscardWorkout(true)}
+              >
+                <Trash />
+              </span>
+            </div>
+            <div className=" text-sm flex flex-wrap gap-4 md:text-lg md:gap-7 ">
+              <span>
+                Volume: <span className="text-red-700">{volume} kg</span>
+              </span>
+              <span>
+                Sets: <span className="text-red-700">{sets}</span>
+              </span>
+              <span>
+                Duration:
+                <span className="text-red-700"> {formatTime(elapsedTime)}</span>
+              </span>
+            </div>
+          </div>
           {exercises.map((ex) => (
             <ExerciseCard
               key={ex.id}
               exercise={ex}
               updateExercise={(updated) => updateExercise(ex.id, updated)}
+              onDelete={() => deleteExercise(ex.id)}
+              onDuplicate={() => duplicateExercise(ex)}
             />
           ))}
-
-          <div className="flex flex-col mt-4 gap-2">
+          <div className="flex flex-col mt-3 gap-2">
             <button
               onClick={addExercise}
               className="px-4 py-2 border border-red-900 bg-red-900/80 hover:bg-red-900"
@@ -307,7 +622,7 @@ const Workouts = () => {
 
       {/* DIALOG */}
       {showDialog && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 ">
           <div className="bg-[#0a0a0a] p-5 rounded-lg w-80 border border-red-900">
             <h2 className="text-red-700 mb-4">NAME YOUR BATTLE</h2>
 

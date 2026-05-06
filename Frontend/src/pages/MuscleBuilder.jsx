@@ -35,7 +35,7 @@ const MuscleBuilder = () => {
           {exercises.map((ex) => (
             <div
               key={ex._id}
-              className="w-75 h-98 bg-[#0f0f13] outline-2 border border-red-900 outline-red-900 rounded-xl overflow-hidden hover:shadow-[0_0_20px_rgba(120,0,0,0.4)] transition"
+              className="w-75 h-98 bg-[#0f0f13] outline-2 border border-red-900 outline-red-900 rounded-xl  hover:shadow-[0_0_20px_rgba(120,0,0,0.4)] transition"
             >
               <div className=" bg-white overflow-hidden h-70 flex items-center justify-center outline-2 outline-red-900">
                 {ex.thumbnail && ex.thumbnail !== "None" ? (

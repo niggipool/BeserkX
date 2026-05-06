@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import Background from "./Components/Background";
 import { Route, Routes, Navigate } from "react-router-dom";
 import Signup from "./pages/Signup";
@@ -13,6 +13,7 @@ import { Settings } from "lucide-react";
 import Builder from "./pages/Builder";
 import MuscleBuilder from "./pages/MuscleBuilder";
 import Progress from "./pages/Progress";
+import { registerSW } from "./serviceWorker";
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
@@ -29,8 +30,11 @@ function PublicRoute({ children }) {
 }
 
 const App = () => {
+  useEffect(() => {
+    registerSW();
+  }, []);
   return (
-    <div>
+    <div >
       <Background />
       <Routes>
         <Route

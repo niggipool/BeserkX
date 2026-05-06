@@ -4,7 +4,7 @@ export const createWorkout = async (req, res) => {
   try {
     console.log("BODY:", req.body);
     console.log("USER", req.user.id);
-    const { workoutName, exercises } = req.body;
+    const { workoutName, exercises, volume, duration } = req.body;
 
     const cleanedExercises = exercises.map((ex) => ({
       ...ex,
@@ -15,6 +15,8 @@ export const createWorkout = async (req, res) => {
       user: req.user.id,
       workoutName,
       exercises: cleanedExercises,
+      volume,
+      duration,
     });
 
     res.status(201).json(workout);
