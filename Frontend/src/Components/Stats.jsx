@@ -237,6 +237,12 @@ focus:ring-0
             <BarChart
               data={chartData}
               tabIndex={-1}
+              margin={{
+                top: 5,
+                right: 0,
+                left: window.innerWidth < 768 ? -15 : -10,
+                bottom: 0,
+              }}
               style={{
                 outline: "none",
               }}
@@ -252,6 +258,7 @@ focus:ring-0
               <XAxis
                 dataKey="label"
                 interval={0}
+                padding={{ left: 0, right: 0 }}
                 tick={({ x, y, payload, index }) => {
                   // SHOW EVERY OTHER LABEL
                   if (index % 2 !== 0) return null;
@@ -276,6 +283,7 @@ focus:ring-0
               <YAxis
                 domain={[0, yMax]}
                 ticks={yTicks}
+                width={40}
                 tickFormatter={(value) =>
                   activeTab === "duration" ? `${value}hr` : value
                 }

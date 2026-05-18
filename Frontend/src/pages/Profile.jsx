@@ -12,7 +12,7 @@ const Profile = () => {
     <div className="flex flex-col items-center min-h-screen text-[#d4c8c8] px-2">
       <div className="max-w-6xl w-full">
         {/* PROFILE CARD */}
-        <div className="relative bg-[#0a0a0a] border border-red-900 rounded-xl px-20 py-5 mt-6">
+        <div className="relative bg-[#0a0a0a] border border-red-900 rounded-xl px-4 sm:px-8 md:px-20 py-5 mt-6">
           {/* EDIT BUTTON */}
           <button
             className="flex items-center gap-1 absolute top-3 right-3 text-sm text-white hover:text-red-500 transition border border-red-700 px-3 py-1 rounded-xl"
@@ -31,13 +31,13 @@ const Profile = () => {
 
             <h1 className="mt-4 text-lg tracking-wide">{user?.email}</h1>
 
-            <p className="text-sm text-red-700 mt-1 berserk-font italic">
-              "Branded by fate."
+            <p className="text-sm text-red-700 mt-1 berserk-font italic text-center leading-tight">
+              "Branded&nbsp;by fate."
             </p>
           </div>
 
           {/* STATS */}
-          <div className="flex justify-center gap-12 mt-8 text-center">
+          <div className="flex justify-center gap-6 sm:gap-12 mt-8 text-center flex-wrap">
             <div>
               <h2 className="text-red-700 text-sm">Oaths Taken</h2>
               <p className="text-lg font-bold">0</p>

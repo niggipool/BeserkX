@@ -16,6 +16,7 @@ import Progress from "./pages/Progress";
 import { registerSW } from "./serviceWorker";
 import Macros from "./pages/Macros";
 import Settings from "./pages/Settings";
+import InstallGuide from "./pages/InstallGuide";
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
@@ -35,6 +36,15 @@ const App = () => {
   useEffect(() => {
     registerSW();
   }, []);
+  const isStandalone =
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone;
+
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  if (!isStandalone && isMobile) {
+    return <InstallGuide />;
+  }
   return (
     <div>
       <Background />
