@@ -3,6 +3,8 @@ import userModel from "../models/user.js";
 import jwt from "jsonwebtoken";
 import { authMiddleware } from "../middleware/auth.js";
 import axios from "axios";
+import upload from "../middleware/upload.js";
+import cloudinary from "../config/cloudinary.js";
 
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -71,6 +73,86 @@ router.post("/signin", async (req, res) => {
     res.status(200).json({ token, user });
   } catch (err) {
     res.status(500).json({ error: err.message });
+  }
+});
+
+router.put(
+  "/update-profile",
+  authMiddleware,
+  upload.single("profilePic"),
+  async (req, res) => {
+    try {
+      const user = await userModel.findById(req.user._id || req.user.id);
+
+      if (!user) {
+        return res.status(404).json({
+          error: "User not found",
+        });
+      }
+
+      // UPDATE NAME
+      if (req.body.name) {
+        user.name = req.body.name;
+      }
+
+      // IMAGE UPLOAD
+      if (req.file) {
+        const base64 = `data:${req.file.mimetype};base64,${req.file.buffer.toString("base64")}`;
+
+        const uploadedImage = await cloudinary.uploader.upload(base64, {
+          folder: "berserkx-profile",
+        });
+
+        user.profilePic = uploadedImage.secure_url;
+      }
+
+      await user.save();
+
+      res.status(200).json({
+        msg: "Profile updated successfully",
+        user,
+      });
+    } catch (err) {
+      console.log(err);
+
+      res.status(500).json({
+        error: err.message,
+      });
+    }
+  },
+);
+
+router.put("/change-password", authMiddleware, async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({
+        error: "All fields are required",
+      });
+    }
+
+    const user = await userModel.findById(req.user._id);
+
+    const isMatch = await user.matchPassword(currentPassword);
+
+    if (!isMatch) {
+      return res.status(400).json({
+        error: "Current password is incorrect",
+      });
+    }
+
+    user.password = newPassword;
+
+    await user.save();
+
+    res.status(200).json({
+      msg: "Password changed successfully",
+    });
+  } catch (err) {
+    res.status(500).json({
+      error: err.message,
+    });
   }
 });
 

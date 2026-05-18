@@ -61,9 +61,55 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem("BerserkX_token");
     setUser(null);
   };
+  const updateProfile = async (data) => {
+    try {
+      const res = await API.put("/auth/update-profile", data, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+
+      setUser(res.data.user);
+
+      return {
+        success: true,
+        user: res.data.user,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.error || "Profile update failed",
+      };
+    }
+  };
+  const changePassword = async (data) => {
+    try {
+      const res = await API.put("/auth/change-password", data);
+
+      return {
+        success: true,
+        message: res.data.msg,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.error || "Password change failed",
+      };
+    }
+  };
 
   return (
-    <AuthContext.Provider value={{ user, loading, signin, signup, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        signin,
+        signup,
+        logout,
+        updateProfile,
+        changePassword,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

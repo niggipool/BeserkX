@@ -8,6 +8,7 @@ const Progress = () => {
   const getWorkout = async () => {
     const res = await API.get("/workouts");
     setWorkout(res.data);
+ 
   };
 
   useEffect(() => {
@@ -31,6 +32,30 @@ const Progress = () => {
     }
 
     return `${minutes} min ago`;
+  };
+  const formatDuration = (ms) => {
+    if (!ms) return "0s";
+
+    const totalSeconds = Math.floor(ms / 1000);
+
+    const hours = Math.floor(totalSeconds / 3600);
+
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+
+    const seconds = totalSeconds % 60;
+
+    // HOURS
+    if (hours > 0) {
+      return `${hours}h ${minutes}m`;
+    }
+
+    // MINUTES
+    if (minutes > 0) {
+      return `${minutes}m ${seconds}s`;
+    }
+
+    // ONLY SECONDS
+    return `${seconds}s`;
   };
 
   return (
@@ -90,7 +115,7 @@ const Progress = () => {
                   {/* DURATION */}
                   <div className="flex items-center justify-end gap-1 text-[10px] uppercase tracking-widest text-gray-500">
                     Duration:
-                    <span>{w.duration || 0}</span>
+                    <span>{formatDuration(w.duration)}</span>{" "}
                   </div>
                 </div>
               </div>

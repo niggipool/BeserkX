@@ -9,11 +9,13 @@ import AuthSkeleton from "./Components/AuthSkeleton";
 import Workouts from "./pages/Workouts";
 import Layout from "./Components/Layout";
 import Profile from "./pages/Profile";
-import { Settings } from "lucide-react";
+
 import Builder from "./pages/Builder";
 import MuscleBuilder from "./pages/MuscleBuilder";
 import Progress from "./pages/Progress";
 import { registerSW } from "./serviceWorker";
+import Macros from "./pages/Macros";
+import Settings from "./pages/Settings";
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
@@ -34,7 +36,7 @@ const App = () => {
     registerSW();
   }, []);
   return (
-    <div >
+    <div>
       <Background />
       <Routes>
         <Route
@@ -62,6 +64,8 @@ const App = () => {
             </ProtectedRoute>
           }
         >
+          <Route index element={<Navigate to="/dashboard" replace />} />
+
           <Route
             path="/dashboard"
             element={
@@ -90,8 +94,7 @@ const App = () => {
             path="/settings"
             element={
               <ProtectedRoute>
-                {" "}
-                <Settings />{" "}
+                <Settings />
               </ProtectedRoute>
             }
           />
@@ -114,10 +117,19 @@ const App = () => {
           />
 
           <Route
-            path="/progress/"
+            path="/progress"
             element={
               <ProtectedRoute>
                 <Progress />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/macros"
+            element={
+              <ProtectedRoute>
+                <Macros />
               </ProtectedRoute>
             }
           />

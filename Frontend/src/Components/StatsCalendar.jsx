@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { ChevronLeft , ChevronRight} from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   format,
   startOfMonth,
@@ -12,10 +12,27 @@ import {
   isSameMonth,
   isSameDay,
 } from "date-fns";
+import API from "../api/axios";
 
 const StatsCalendar = () => {
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const today = new Date();
+  const [workout, setWorkout] = useState([]);
+
+  // FETCH WORKOUTS
+  const getWorkout = async () => {
+    try {
+      const res = await API.get("/workouts");
+      setWorkout(res.data);
+      console.log(res.data);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  useEffect(() => {
+    getWorkout();
+  }, []);
 
   const renderHeader = () => (
     <div className="flex justify-between items-center relative mb-4 ">
@@ -55,6 +72,30 @@ const StatsCalendar = () => {
 
     const rows = [];
     let day = startDate;
+    const formatDuration = (ms) => {
+      if (!ms) return "0s";
+
+      const totalSeconds = Math.floor(ms / 1000);
+
+      const hours = Math.floor(totalSeconds / 3600);
+
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+
+      const seconds = totalSeconds % 60;
+
+      // HOURS
+      if (hours > 0) {
+        return `${hours}h ${minutes}m`;
+      }
+
+      // MINUTES
+      if (minutes > 0) {
+        return `${minutes}m ${seconds}s`;
+      }
+
+      // ONLY SECONDS
+      return `${seconds}s`;
+    };
 
     while (day <= endDate) {
       const days = [];
@@ -62,16 +103,49 @@ const StatsCalendar = () => {
       for (let i = 0; i < 7; i++) {
         const cloneDay = day;
 
+        // find workout for this date
+        const workoutForDay = workout.find((ex) =>
+          isSameDay(new Date(ex.createdAt), cloneDay),
+        );
+
+        const hasWorkout = !!workoutForDay;
+
         days.push(
-          <div
-            key={day}
-            className={`
-              h-10 flex items-center justify-center rounded-full cursor-pointer
-              ${!isSameMonth(day, monthStart) ? "text-gray-600" : ""}
-              ${isSameDay(day, today) ? "bg-red-600 text-white" : "hover:bg-[#1a1a22]"}
+          <div key={cloneDay.toString()} className="relative group">
+            <div
+              className={`
+              h-10 flex items-center justify-center rounded-full cursor-pointer transition-all
+              ${!isSameMonth(cloneDay, monthStart) ? "text-gray-600" : ""}
+              ${
+                isSameDay(cloneDay, today)
+                  ? " text-red-700 underline"
+                  : hasWorkout
+                    ? "bg-red-900 text-white"
+                    : "hover:bg-[#1a1a22]"
+              }
             `}
-          >
-            {format(day, "d")}
+            >
+              {format(cloneDay, "d")}
+            </div>
+
+            {/* TOOLTIP */}
+            {hasWorkout && (
+              <div
+                className=" outline outline-red-700 bg-[#121217]
+            border border-red-900/40
+            rounded-xl
+            p-3
+            shadow-lg
+                absolute z-50 hidden group-hover:flex
+                -top-12 left-1/2 -translate-x-1/2
+                 text-white text-xs
+                  whitespace-nowrap
+                
+              "
+              >
+                Duration: {formatDuration(workoutForDay.duration)}
+              </div>
+            )}
           </div>,
         );
 
@@ -79,7 +153,7 @@ const StatsCalendar = () => {
       }
 
       rows.push(
-        <div key={day} className="grid grid-cols-7 gap-2">
+        <div key={day.toString()} className="grid grid-cols-7 gap-2">
           {days}
         </div>,
       );

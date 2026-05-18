@@ -21,7 +21,7 @@ const workoutSchema = new mongoose.Schema(
     workoutName: { type: String, required: true },
     exercises: [exerciseSchema], // ✅ fixed spelling
     volume: { type: Number, required: true },
-    duration: { type: String, required: true },
+    duration: { type: Number, required: true },
   },
   {
     timestamps: true,

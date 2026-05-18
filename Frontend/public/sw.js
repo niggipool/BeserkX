@@ -1,5 +1,7 @@
 self.addEventListener("install", () => {
-  console.log("SW installed");
+  console.log("Service Worker Installed");
 });
 
-self.addEventListener("fetch", () => {});
+self.addEventListener("activate", () => {
+  console.log("Service Worker Activated");
+});

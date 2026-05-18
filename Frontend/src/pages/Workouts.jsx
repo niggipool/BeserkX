@@ -10,6 +10,7 @@ import {
 import API from "../api/axios";
 import { useRef } from "react";
 import SelectedExerciseCard from "../Components/SelectedExerciseCard";
+import { useLocation } from "react-router-dom";
 
 /* -------------------- Exercise Card -------------------- */
 const ExerciseCard = ({ exercise, updateExercise, onDelete, onDuplicate }) => {
@@ -302,6 +303,13 @@ const Workouts = () => {
   const [timerRunning, setTimerRunning] = useState(false);
   const [volume, setVolume] = useState(0);
   const [sets, setSets] = useState(0);
+  const location = useLocation();
+
+  useEffect(() => {
+    if (location.state?.openDialog) {
+      setShowDialog(true);
+    }
+  }, []);
 
   useEffect(() => {
     const saved = localStorage.getItem("workoutStart");
@@ -453,11 +461,12 @@ const Workouts = () => {
   };
 
   const endWorkout = async () => {
+    console.log(elapsedTime);
     const workoutData = {
       workoutName,
       exercises,
       volume,
-      duration: formatTime(elapsedTime),
+      duration: elapsedTime,
     };
 
     try {
@@ -534,16 +543,20 @@ const Workouts = () => {
   };
 
   return (
-    <div className="relative p-2 md:p-6 bg-transparent min-h-screen text-[#d4c8c8] ">
+    <div className="relative  bg-transparent min-h-screen text-[#d4c8c8] ">
       {/* HEADER */}
-      <div className="flex flex-col">
-        <h1 className="p-4 md:px-1 text-4xl text-red-700 tracking-wide berserk-font leading-none">
+      <div className="flex flex-col p-6">
+        <h1 className=" text-4xl text-red-700 tracking-wide berserk-font leading-none">
           BATTLE
-          <span className=" mt-1 md:mt-0 block md:inline"> LOG</span>
+          <span className="mt-1 md:mt-0 block md:inline"> LOG</span>
         </h1>
 
+        <p className="text-gray-500 text-sm mt-1">
+          Every ritual begins with suffering.
+        </p>
+
         {!showWorkout && (
-          <div className="flex justify-center items-center flex-1 min-h-[67vh] md:min-h- 0">
+          <div className="flex justify-center items-center flex-1 min-h-[47vh] md:min-h- 0">
             <button
               className="py-3 px-7 border border-red-900 rounded-xl hover:bg-red-900/30 transition"
               onClick={() => {
@@ -558,7 +571,7 @@ const Workouts = () => {
 
       {/* ACTIVE WORKOUT */}
       {showWorkout && (
-        <div className="mt-10 border relative border-red-900/60 p-3 md:p-6 rounded-xl bg-[#0b0b0f] shadow-[0_0_25px_rgba(120,0,0,0.25)]">
+        <div className="mx-6 mt-5 border relative border-red-900/60 p-2 md:p-6 rounded-xl bg-[#0b0b0f] shadow-[0_0_25px_rgba(120,0,0,0.25)]">
           {showDiscardWorkout && (
             <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
               <DiscardWorkoutModal />
@@ -630,7 +643,7 @@ const Workouts = () => {
               <input
                 value={workoutName}
                 onChange={(e) => setWorkoutName(e.target.value)}
-                className="w-full border px-3 py-2 mb-2 bg-[#121217]"
+                className="w-full border px-3 py-2 mb-2 bg-[#121217] focus:outline-none focus:ring-0"
                 placeholder="e.g. Eclipse Training"
               />
 

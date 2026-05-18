@@ -9,7 +9,7 @@ const Profile = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="flex flex-col items-center min-h-screen text-[#d4c8c8]">
+    <div className="flex flex-col items-center min-h-screen text-[#d4c8c8] px-2">
       <div className="max-w-6xl w-full">
         {/* PROFILE CARD */}
         <div className="relative bg-[#0a0a0a] border border-red-900 rounded-xl px-20 py-5 mt-6">

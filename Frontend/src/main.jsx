@@ -13,6 +13,10 @@ if ("serviceWorker" in navigator) {
       .catch((err) => console.log("SW failed:", err));
   });
 }
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js");
+}
+
 createRoot(document.getElementById("root")).render(
   <BrowserRouter>
     <AuthProvider>

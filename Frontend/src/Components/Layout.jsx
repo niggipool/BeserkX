@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Outlet, Link, useLocation, useNavigate } from "react-router-dom";
 import Background from "./Background";
 import { useAuth } from "../context/AuthContext";
 import { LogOut, Menu } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 const Layout = () => {
   const { pathname } = useLocation();
@@ -18,36 +19,83 @@ const Layout = () => {
     { name: "Battlefield", path: "/dashboard" },
     { name: "Training Grounds", path: "/workouts" },
     { name: "War Records", path: "/progress" },
-    { name: "Fuel of War", path: "/calories" },
+    { name: "Fuel of War", path: "/macros" },
     { name: "Training Techniques", path: "/builder" },
   ];
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 768) {
+        setIsOpen(false);
+      } else {
+        setIsOpen(true);
+      }
+    };
+
+    handleResize();
+
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
 
   return (
     <div className="flex">
       {!isOpen && (
-        <div className="fixed top-0 left-0 w-full h-14 bg-[#0a0a0a] border-b border-red-900 flex items-center px-4 z-50 md:hidden">
-          <button
-            onClick={() => setIsOpen(true)}
-            className="text-white text-xl"
-          >
-            <Menu />
-          </button>
-          <div className="flex items-center px-3 py-2 mb-1">
-            <h1 className="berserk text-2xl font-bold text-red-900 tracking-wide transition hover:text-red-600 hover:drop-shadow-[0_0_10px_rgba(120,0,0,0.8)] ">
+        <div className="fixed top-0 left-0 w-full h-14 bg-[#0a0a0a] border-b border-red-900 flex items-center px-1 z-50 md:hidden">
+          <div className="flex px-3 py-2 mb-1 justify-between w-full">
+            <h1 className="ml-2 berserk text-2xl font-bold text-red-900 tracking-wide transition hover:text-red-600 hover:drop-shadow-[0_0_10px_rgba(120,0,0,0.8)] ">
               BERSERK
               <span className="text-3xl drop-shadow-[0_0_10px_rgba(120,0,0,0.9)]">
                 X
               </span>
             </h1>
+            <button
+              onClick={() => setIsOpen(true)}
+              className="text-white text-xl"
+            >
+              <Menu />
+            </button>
           </div>
         </div>
       )}
+      {isOpen && (
+        <div
+          onClick={() => setIsOpen(false)}
+          className=" fixed inset-0
+      bg-black/60
+      backdrop-blur-sm
+      z-50 md:hidden
+
+      transition-opacity duration-300"
+        />
+      )}
       {/* SIDEBAR */}
       <aside
-        className={`fixed left-0 top-0 h-screen w-64 bg-[#0a0a0a] text-gray-300 flex flex-col justify-between border-r border-red-900 shadow-[2px_0_20px_rgba(120,0,0,0.3)] transition-transform duration-300
-  ${isOpen ? "translate-x-0" : "-translate-x-full"}
-  md:translate-x-0
-`}
+        className={`
+    fixed left-0 top-0 h-screen w-64
+    bg-[#0a0a0a]
+    text-gray-300
+    flex flex-col justify-between
+    border-r border-red-900
+    shadow-[2px_0_20px_rgba(120,0,0,0.3)]
+
+    z-[100]
+
+    transition-all duration-500
+    ease-[cubic-bezier(0.22,1,0.36,1)]
+
+    ${
+      isOpen
+        ? "translate-x-0 scale-100 opacity-100"
+        : "-translate-x-full scale-95 opacity-0"
+    }
+
+    md:translate-x-0
+    md:scale-100
+    md:opacity-100
+  `}
       >
         {/* TOP LOGO */}
         <div>
@@ -114,20 +162,30 @@ const Layout = () => {
 
       {/* MAIN CONTENT */}
       <main
-        className={`
-    fixed inset-0 pb-24 min-h-screen text-white overscroll-contain [-webkit-overflow-scrolling:touch]
-    overflow-y-scroll overflow-x-hidden scrollbar-hide
-    transition-transform duration-300
+        className=" fixed inset-0 pb-24 md:pb-0
+    min-h-screen text-white
+    overscroll-contain
+    [-webkit-overflow-scrolling:touch]
+    overflow-y-scroll overflow-x-hidden
+    scrollbar-hide
+    transition-all duration-300
 
-    ${isOpen ? "translate-x-64 mt-0" : "translate-x-0 mt-14"}
-
-    md:translate-x-0
-    md:mt-0
-    md:left-64
-  `}
+    pt-14 md:pt-0
+    md:ml-64
+  "
       >
-        <div className="mt-3">
-          <Outlet />
+        <div className="">
+          <motion.div
+            key={pathname}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{
+              duration: 0.35,
+              ease: "easeOut",
+            }}
+          >
+            <Outlet />
+          </motion.div>
         </div>
       </main>
     </div>
