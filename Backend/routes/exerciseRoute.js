@@ -48,7 +48,6 @@ const muscleGroups = {
 
   cardio: ["Cardio"],
 };
-
 router.get(
   "/seed-csv",
   (req, res, next) => {
