@@ -25,6 +25,4 @@ app.use("/api/auth", authRoutes);
 app.use("/api", exerciseRoute);
 app.use("/api/workouts", workoutRoute);
 
-app.listen(port, "0.0.0.0", () => {
-  console.log(`Server running on port ${port}`);
-});
+app.listen(port, "0.0.0.0", () => {});

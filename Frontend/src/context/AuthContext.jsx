@@ -29,7 +29,7 @@ export const AuthProvider = ({ children }) => {
 
   const signin = async (FormData) => {
     try {
-      console.log("signin hit");
+     
       const res = await API.post("/auth/signin", FormData);
       localStorage.setItem("BerserkX_token", res.data.token);
       setUser(res.data.user);

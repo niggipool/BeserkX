@@ -38,7 +38,7 @@ const Stats = () => {
     try {
       const res = await API.get("/workouts");
       setWorkout(res.data);
-      console.log(res.data);
+     
     } catch (err) {
       console.error(err);
     }

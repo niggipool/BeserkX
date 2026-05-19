@@ -2,8 +2,7 @@ import Workout from "../models/workout.js";
 
 export const createWorkout = async (req, res) => {
   try {
-    console.log("BODY:", req.body);
-    console.log("USER", req.user.id);
+
     const { workoutName, exercises, volume, duration } = req.body;
 
     const cleanedExercises = exercises.map((ex) => ({

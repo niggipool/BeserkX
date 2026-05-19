@@ -461,7 +461,7 @@ const Workouts = () => {
   };
 
   const endWorkout = async () => {
-    console.log(elapsedTime);
+  
     const workoutData = {
       workoutName,
       exercises,
