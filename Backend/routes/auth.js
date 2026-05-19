@@ -120,8 +120,6 @@ router.post("/verify-reset-otp", async (req, res) => {
 
     const storedOtp = otpStore.get(email);
 
-
-
     if (!storedOtp || storedOtp !== cleanOtp) {
       return res.status(400).json({
         error: "Invalid OTP",
@@ -355,12 +353,10 @@ router.post("/signup", async (req, res) => {
 
 router.get("/me", authMiddleware, (req, res) => {
   res.json({ user: req.user });
-  
 });
 
 router.post("/signin", async (req, res) => {
   try {
-    
     const { email, password } = req.body;
     if (!email || !password)
       return res.status(400).json({ error: "Email and password required" });
@@ -398,6 +394,7 @@ router.put(
       // UPDATE NAME
       if (req.body.name) {
         user.name = req.body.name;
+        console.log(user);
       }
 
       // IMAGE UPLOAD
