@@ -62,25 +62,32 @@ router.get(
 router.get("/exercises/:muscle", async (req, res) => {
   const { muscle } = req.params;
 
+  const { search = "", equipment = "", level = "" } = req.query;
+
   try {
     const muscles = muscleGroups[muscle];
 
-    const data = await Exercise.find({
-      $and: [
-        {
-          primary_muscle: {
-            $in: muscles.map((m) => new RegExp(`^${m}$`, "i")),
-          },
+    const query = {
+      $or: muscles.map((m) => ({
+        primary_muscle: {
+          $regex: m,
+          $options: "i",
         },
-        {
-          primary_muscle: { $not: /,/ }, // 🚀 exclude full body
-        },
-      ],
-    }).limit(100);
+      })),
+    };
+
+    // increase limit when searching/filtering
+    const hasFilters = search || equipment || level;
+
+    const data = await Exercise.find(query).limit(hasFilters ? 1000 : 100);
 
     res.json(data);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.log(err);
+
+    res.status(500).json({
+      error: err.message,
+    });
   }
 });
 

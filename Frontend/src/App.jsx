@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Background from "./Components/Background";
 import { Route, Routes, Navigate } from "react-router-dom";
 import Signup from "./pages/Signup";
@@ -9,6 +9,7 @@ import AuthSkeleton from "./Components/AuthSkeleton";
 import Workouts from "./pages/Workouts";
 import Layout from "./Components/Layout";
 import Profile from "./pages/Profile";
+import SplashScreen from "./pages/SplashScreen";
 
 import Builder from "./pages/Builder";
 import MuscleBuilder from "./pages/MuscleBuilder";
@@ -18,29 +19,52 @@ import Macros from "./pages/Macros";
 import Settings from "./pages/Settings";
 import InstallGuide from "./pages/InstallGuide";
 
-function ProtectedRoute({ children }) {
+function ProtectedRoute({ children, splashActive }) {
   const { user, loading } = useAuth();
-  if (loading) return <AuthSkeleton />;
+  if (loading && !splashActive) return <AuthSkeleton />;
 
   return user ? children : <Navigate to="/signin" replace />;
 }
 
-function PublicRoute({ children }) {
+function PublicRoute({ children, splashActive }) {
   const { user, loading } = useAuth();
-  if (loading) return <AuthSkeleton />;
+  if (loading && !splashActive) return <AuthSkeleton />;
 
   return user ? <Navigate to="/dashboard" replace /> : children;
 }
 
 const App = () => {
+  const [showSplash, setShowSplash] = useState(() => {
+    return !sessionStorage.getItem("splashShown");
+  });
   useEffect(() => {
     registerSW();
   }, []);
+
+  useEffect(() => {
+    if (!showSplash) return;
+
+    const timer = setTimeout(() => {
+      sessionStorage.setItem("splashShown", "true");
+      setShowSplash(false);
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, [showSplash]);
+
   const isStandalone =
     window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone;
 
   const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  if (showSplash) {
+    return (
+      <div className="fixed inset-0 bg-black z-[9999]">
+        <SplashScreen />
+      </div>
+    );
+  }
 
   if (!isStandalone && isMobile) {
     return <InstallGuide />;

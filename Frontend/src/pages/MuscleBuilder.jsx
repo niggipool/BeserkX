@@ -1,8 +1,254 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import API from "../api/axios";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ListFilterPlus, X } from "lucide-react";
 import { createPortal } from "react-dom";
+
+const FilterModal = ({
+  showFilter,
+  setShowFilter,
+  selectedPrimary,
+  setSelectedPrimary,
+  selectedSecondary,
+  setSelectedSecondary,
+}) => {
+  return createPortal(
+    <div
+      className={`
+      fixed inset-0
+      z-[100]
+
+      flex items-center justify-center
+
+      bg-black/60
+      backdrop-blur-sm
+
+      transition-all duration-300
+
+      ${showFilter ? "opacity-100" : "opacity-0 pointer-events-none"}
+    `}
+      onClick={() => setShowFilter(false)}
+    >
+      {/* MODAL */}
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className={`
+        bg-[#0a0a0a]
+        border border-red-900/40
+
+        rounded-3xl
+
+        p-6
+
+        w-[92%]
+        max-w-md
+
+        max-h-[85vh]
+        overflow-y-auto
+
+        shadow-[0_0_30px_rgba(120,0,0,0.25)]
+
+        transition-all duration-300
+
+        ${showFilter ? "scale-100 opacity-100" : "scale-95 opacity-0"}
+      `}
+      >
+        {/* HANDLE */}
+        <div className="w-14 h-1 bg-gray-700 rounded-full mx-auto mb-6" />
+
+        {/* HEADER */}
+        <div className="flex items-center justify-between mb-5">
+          <h2 className="text-red-700 text-xl">Filter Exercises</h2>
+
+          <button
+            onClick={() => setShowFilter(false)}
+            className="
+            text-gray-400
+            hover:text-red-600
+            transition-all
+          "
+          >
+            <X size={22} />
+          </button>
+        </div>
+
+        {/* PRIMARY */}
+        <div className="mb-4">
+          <label className="text-sm text-gray-400">Equipment</label>
+
+          <select
+            value={selectedPrimary}
+            onChange={(e) => setSelectedPrimary(e.target.value)}
+            className="
+            mt-2
+            w-full
+            text-gray-400
+
+            bg-[#121217]
+
+            border border-red-900/30
+
+            rounded-xl
+
+            p-3
+
+            outline-none
+          "
+          >
+            <option value="">All</option>
+
+            <option value="Assisted">Assisted</option>
+
+            <option value="Assisted, Band">Assisted, Band</option>
+
+            <option value="Assisted, Body Weight">Assisted, Body Weight</option>
+
+            <option value="Band">Band</option>
+
+            <option value="Barbell">Barbell</option>
+
+            <option value="Barbell, Resistance Band">
+              Barbell, Resistance Band
+            </option>
+
+            <option value="Barbell, Stability Ball">
+              Barbell, Stability Ball
+            </option>
+
+            <option value="Battling Rope">Battling Rope</option>
+
+            <option value="Body Weight">Body Weight</option>
+
+            <option value="Body Weight, Bosu Ball">
+              Body Weight, Bosu Ball
+            </option>
+
+            <option value="Bodyweight">Bodyweight</option>
+
+            <option value="Bosu Ball">Bosu Ball</option>
+
+            <option value="Cable">Cable</option>
+
+            <option value="Dumbbell">Dumbbell</option>
+
+            <option value="Dumbbell, Stability Ball">
+              Dumbbell, Stability Ball
+            </option>
+
+            <option value="EZ Barbell">EZ Barbell</option>
+
+            <option value="Hammer">Hammer</option>
+
+            <option value="Kettlebell">Kettlebell</option>
+
+            <option value="Kettlebell, Resistance Band">
+              Kettlebell, Resistance Band
+            </option>
+
+            <option value="Leverage Machine">Leverage Machine</option>
+
+            <option value="Leverage Machine, Resistance Band">
+              Leverage Machine, Resistance Band
+            </option>
+
+            <option value="Machine">Machine</option>
+
+            <option value="Medicine Ball">Medicine Ball</option>
+
+            <option value="Olympic Barbell">Olympic Barbell</option>
+
+            <option value="Other">Other</option>
+
+            <option value="Plate">Plate</option>
+
+            <option value="Power Sled">Power Sled</option>
+
+            <option value="Resistance Band">Resistance Band</option>
+
+            <option value="Resistance Band, Roll">Resistance Band, Roll</option>
+
+            <option value="Roll">Roll</option>
+
+            <option value="Rollball">Rollball</option>
+
+            <option value="Rope">Rope</option>
+
+            <option value="Sled Machine">Sled Machine</option>
+
+            <option value="Smith Machine">Smith Machine</option>
+
+            <option value="Stability Ball">Stability Ball</option>
+
+            <option value="Stick">Stick</option>
+
+            <option value="Suspension">Suspension</option>
+
+            <option value="Trap Bar">Trap Bar</option>
+
+            <option value="Vibrate Plate">Vibrate Plate</option>
+
+            <option value="Weighted">Weighted</option>
+
+            <option value="Wheel Roller">Wheel Roller</option>
+          </select>
+        </div>
+
+        {/* SECONDARY */}
+        <div className="mb-6">
+          <label className="text-sm text-gray-400">Level</label>
+
+          <select
+            value={selectedSecondary}
+            onChange={(e) => setSelectedSecondary(e.target.value)}
+            className="
+            mt-2
+            w-full
+             text-gray-400
+
+            bg-[#121217]
+
+            border border-red-900/30
+
+            rounded-xl
+
+            p-3
+
+            outline-none
+          "
+          >
+            <option value="">All</option>
+
+            <option value="Beginner">Beginner</option>
+
+            <option value="Intermediate">Intermediate</option>
+
+            <option value="advanced">Advanced</option>
+          </select>
+        </div>
+
+        {/* BUTTON */}
+        <button
+          onClick={() => setShowFilter(false)}
+          className="
+          w-full
+
+          bg-red-900
+          hover:bg-red-800
+
+          py-3
+
+          rounded-xl
+
+          transition-all
+        "
+        >
+          Apply Filters
+        </button>
+      </div>
+    </div>,
+    document.body,
+  );
+};
 
 const MuscleBuilder = () => {
   const muscle = useParams().id;
@@ -13,11 +259,26 @@ const MuscleBuilder = () => {
   const [showModal, setShowModal] = useState(false);
   const [selectedExercise, setSelectedExercise] = useState(null);
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [showFilter, setShowFilter] = useState(false);
+  const [selectedPrimary, setSelectedPrimary] = useState("");
+
+  const [selectedSecondary, setSelectedSecondary] = useState("");
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [search]);
 
   useEffect(() => {
     setLoading(true);
 
-    API.get(`exercises/${muscle}?limit=100`)
+    API.get(
+      `/exercises/${muscle}?search=${debouncedSearch}&equipment=${selectedPrimary}&level=${selectedSecondary}`,
+    )
       .then((res) => {
         setExercises(res.data);
         setLoading(false);
@@ -26,37 +287,26 @@ const MuscleBuilder = () => {
         console.error(err);
         setLoading(false);
       });
-  }, [muscle]);
+  }, [muscle, search, selectedPrimary, selectedSecondary]);
 
-  const filteredExercises = exercises.filter((ex) =>
-    ex.name.toLowerCase().includes(search.toLowerCase()),
-  );
+  const filteredExercises = exercises.filter((ex) => {
+    const searchMatch = ex.name
+      .toLowerCase()
+      .includes(debouncedSearch.toLowerCase());
+
+    const equipmentMatch = !selectedPrimary || ex.equipment === selectedPrimary;
+
+    const levelMatch =
+      !selectedSecondary ||
+      ex.level?.toLowerCase() === selectedSecondary.toLowerCase();
+
+    return searchMatch && equipmentMatch && levelMatch;
+  });
 
   return (
     <div className="relative p-3 md:p-6 text-[#d4c8c8] min-h-screen">
       {/* HEADER */}
-      <div className="mb-5">
-        <input
-          type="text"
-          placeholder="Search technique..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="
-      w-full
-      bg-[#0f0f13]
-      border border-red-900/60
-      rounded-xl
-      px-4 py-3
-      outline-none
-      text-base md:text-sm
-      appearance-none
-      focus:border-red-700
-      focus:shadow-[0_0_15px_rgba(120,0,0,0.25)]
-      placeholder:text-gray-600
-      transition-all
-    "
-        />
-      </div>
+
       <div className="flex items-end justify-between mb-5">
         <h1 className="text-4xl text-red-700 capitalize berserk-font leading-[0.9]">
           {muscle}
@@ -79,10 +329,31 @@ const MuscleBuilder = () => {
         </button>
       </div>
 
+      <div className="sticky top-0 z-50 py-1 mb-3">
+        <input
+          type="text"
+          placeholder="Search technique..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="
+      w-full
+      bg-[#0f0f13]
+      border border-red-900/60
+      rounded-xl
+      px-4 py-3
+      outline-none
+      text-base md:text-sm
+      appearance-none
+      focus:border-red-700
+      focus:shadow-[0_0_15px_rgba(120,0,0,0.25)]
+      placeholder:text-gray-600
+      transition-all
+    "
+        />
+      </div>
+
       {/* STATES */}
-      {loading ? (
-        <p className="text-gray-400">Loading techniques...</p>
-      ) : exercises.length === 0 ? (
+      {exercises.length === 0 && !loading ? (
         <p className="text-gray-500">No techniques discovered...</p>
       ) : (
         <div className="grid grid-cols-2 md:flex md:flex-wrap gap-3 md:gap-6 pb-24">
@@ -233,6 +504,44 @@ const MuscleBuilder = () => {
           </div>,
           document.body,
         )}
+      <FilterModal
+        showFilter={showFilter}
+        setShowFilter={setShowFilter}
+        selectedPrimary={selectedPrimary}
+        setSelectedPrimary={setSelectedPrimary}
+        selectedSecondary={selectedSecondary}
+        setSelectedSecondary={setSelectedSecondary}
+      />
+      <button
+        onClick={() => setShowFilter(true)}
+        className="
+    flex items-center gap-2
+
+    fixed bottom-15 right-5
+    z-50
+
+    bg-red-900/95
+    hover:bg-red-800
+
+    px-4 py-3
+    rounded-2xl
+
+    shadow-[0_0_25px_rgba(120,0,0,0.45)]
+
+    text-white text-sm
+
+    backdrop-blur-md
+
+    active:scale-95
+    hover:scale-105
+
+    transition-all duration-300
+  "
+      >
+        <ListFilterPlus size={17} />
+
+        <span className="font-medium">Filter</span>
+      </button>
     </div>
   );
 };
