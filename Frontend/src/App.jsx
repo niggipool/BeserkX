@@ -18,6 +18,7 @@ import { registerSW } from "./serviceWorker";
 import Macros from "./pages/Macros";
 import Settings from "./pages/Settings";
 import InstallGuide from "./pages/InstallGuide";
+import { Analytics } from "@vercel/analytics/react";
 
 function ProtectedRoute({ children, splashActive }) {
   const { user, loading } = useAuth();
@@ -169,6 +170,7 @@ const App = () => {
           />
         </Route>
       </Routes>
+      <Analytics />
     </div>
   );
 };
