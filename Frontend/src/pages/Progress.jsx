@@ -8,7 +8,6 @@ const Progress = () => {
   const getWorkout = async () => {
     const res = await API.get("/workouts");
     setWorkout(res.data);
- 
   };
 
   useEffect(() => {
@@ -133,11 +132,19 @@ const Progress = () => {
                     </h2>
 
                     {/* HEADER */}
-                    <div className="flex justify-between text-[11px] uppercase tracking-widest text-red-700/70 mb-2 px-1">
-                      <span>Strike</span>
-                      <span>Hits</span>
-                      <span>Burden</span>
-                      <span>Mark</span>
+                    {/* HEADER */}
+                    <div className="grid grid-cols-[0.5fr_1fr_1fr_0.7fr] md:grid-cols-4 gap-2 md:gap-4 text-[10px] md:text-xs tracking-wider text-red-700/70 mb-2 px-1">
+                      <span className="text-center">Strike</span>
+
+                      <span className="text-center">
+                        {ex.sets.some((s) => s.duration) ? "KM" : "Hits"}
+                      </span>
+
+                      <span className="text-center">
+                        {ex.sets.some((s) => s.duration) ? "Time" : "Burden"}
+                      </span>
+
+                      <span className="text-center">Mark</span>
                     </div>
 
                     {/* SETS */}
@@ -145,19 +152,23 @@ const Progress = () => {
                       {ex.sets.map((set, j) => (
                         <div
                           key={j}
-                          className="flex justify-between items-center bg-black/30 rounded-lg px-2 py-2 text-sm"
+                          className="grid grid-cols-[0.5fr_1fr_1fr_0.7fr] md:grid-cols-4 gap-2 md:gap-4 items-center bg-black/30 rounded-lg px-2 py-2 text-sm"
                         >
-                          <span className="text-red-700 font-semibold w-8">
+                          {/* STRIKE */}
+                          <span className="text-center text-red-700 font-semibold">
                             {j + 1}
                           </span>
 
-                          <span className="w-12 text-center">{set.reps}</span>
+                          {/* HITS / KM */}
+                          <span className="text-center">{set.reps}</span>
 
-                          <span className="w-16 text-center">
-                            {set.weight}kg
+                          {/* BURDEN / TIME */}
+                          <span className="text-center">
+                            {set.duration || `${set.weight}kg`}
                           </span>
 
-                          <span className="w-8 flex items-center justify-center">
+                          {/* MARK */}
+                          <span className="flex items-center justify-center">
                             {set.done ? (
                               <Check
                                 size={16}

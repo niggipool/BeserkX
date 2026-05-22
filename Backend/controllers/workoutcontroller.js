@@ -2,13 +2,15 @@ import Workout from "../models/workout.js";
 
 export const createWorkout = async (req, res) => {
   try {
-
     const { workoutName, exercises, volume, duration } = req.body;
 
     const cleanedExercises = exercises.map((ex) => ({
       ...ex,
       sets: ex.sets.filter((set) => set.done === true),
     }));
+    console.log(JSON.stringify(cleanedExercises, null, 2));
+    console.log(volume);
+    console.log(duration);
 
     const workout = await Workout.create({
       user: req.user.id,

@@ -11,6 +11,7 @@ import API from "../api/axios";
 import { useRef } from "react";
 import SelectedExerciseCard from "../Components/SelectedExerciseCard";
 import { useLocation } from "react-router-dom";
+import Picker from "react-mobile-picker";
 
 /* -------------------- Exercise Card -------------------- */
 const ExerciseCard = ({ exercise, updateExercise, onDelete, onDuplicate }) => {
@@ -20,9 +21,25 @@ const ExerciseCard = ({ exercise, updateExercise, onDelete, onDuplicate }) => {
   const [results, setResults] = useState([]);
   const [showDropdown, setShowDropdown] = useState(false);
   const dropdownRef = useRef(null);
+  const [showDurationPicker, setShowDurationPicker] = useState(false);
+
+  const [duration, setDuration] = useState({
+    hours: "0",
+    minutes: "30",
+    seconds: "0",
+  });
+  const selections = {
+    hours: Array.from({ length: 24 }, (_, i) => String(i)),
+    minutes: Array.from({ length: 60 }, (_, i) => String(i)),
+    seconds: Array.from({ length: 60 }, (_, i) => String(i)),
+  };
+
   const [selectedExercise, setSelectedExercise] = useState(
     exercise.selectedExercise || null,
   );
+  const isCardio =
+    selectedExercise?.primary_muscle?.toLowerCase()?.includes("cardio") ||
+    selectedExercise?.category?.toLowerCase()?.includes("cardio");
   const [showExerciseCard, setShowExerciseCard] = useState(false);
 
   const [setInput, setSetInput] = useState({
@@ -33,14 +50,19 @@ const ExerciseCard = ({ exercise, updateExercise, onDelete, onDuplicate }) => {
   const addSet = () => {
     if (!setInput.reps || !setInput.weight) return;
 
-    const newSets = [
-      ...exercise.sets,
-      {
-        reps: Number(setInput.reps),
-        weight: Number(setInput.weight),
-        done: false,
-      },
-    ];
+    const newSet = isCardio
+      ? {
+          reps: Number(setInput.reps) || 0,
+          duration: setInput.weight,
+          done: false,
+        }
+      : {
+          reps: Number(setInput.reps),
+          weight: Number(setInput.weight),
+          done: false,
+        };
+
+    const newSets = [...exercise.sets, newSet];
 
     updateExercise({ ...exercise, sets: newSets });
 
@@ -70,6 +92,18 @@ const ExerciseCard = ({ exercise, updateExercise, onDelete, onDuplicate }) => {
 
     return () => clearTimeout(delay);
   }, [search]);
+
+  useEffect(() => {
+    if (showDurationPicker) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "auto";
+    }
+
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, [showDurationPicker]);
 
   // click outside dropdown
 
@@ -207,8 +241,11 @@ const ExerciseCard = ({ exercise, updateExercise, onDelete, onDuplicate }) => {
 
       <div className="mb-3 grid grid-cols-[0.5fr_1fr_1fr_0.7fr] md:grid-cols-4 gap-2 md:gap-4 text-[10px] md:text-xs tracking-wider text-red-700 opacity-80 px-1">
         <span className="text-center">STRIKE</span>
-        <span className="text-center">HITS</span>
-        <span className="text-center">BURDEN</span>
+
+        <span className="text-center">{isCardio ? "KM" : "HITS"}</span>
+
+        <span className="text-center">{isCardio ? "TIME" : "BURDEN"}</span>
+
         <span className="text-center">MARK</span>
       </div>
 
@@ -222,7 +259,9 @@ const ExerciseCard = ({ exercise, updateExercise, onDelete, onDuplicate }) => {
 
           <span className="text-center">{set.reps}</span>
 
-          <span className="text-center">{set.weight}</span>
+          <span className="text-center">
+            {isCardio ? set.duration : set.weight}
+          </span>
 
           <span className="flex items-center justify-center">
             {set.done ? (
@@ -253,20 +292,35 @@ const ExerciseCard = ({ exercise, updateExercise, onDelete, onDuplicate }) => {
         <span className="text-center">{setCount}</span>
 
         <input
-          placeholder="6"
+          placeholder={isCardio ? "2.5" : "6"}
           type="number"
           value={setInput.reps}
           onChange={(e) => setSetInput({ ...setInput, reps: e.target.value })}
           className="bg-[#121217] w-full rounded text-center border border-red-900/40 py-1"
         />
 
-        <input
-          placeholder="100"
-          type="number"
-          value={setInput.weight}
-          onChange={(e) => setSetInput({ ...setInput, weight: e.target.value })}
-          className="bg-[#121217]  w-full rounded text-center border border-red-900/40 py-1"
-        />
+        {isCardio ? (
+          <button
+            type="button"
+            onClick={() => setShowDurationPicker(true)}
+            className="bg-[#121217] w-full rounded text-center border border-red-900/40 py-1"
+          >
+            {setInput.weight || "Set Time"}
+          </button>
+        ) : (
+          <input
+            placeholder="100"
+            type="number"
+            value={setInput.weight}
+            onChange={(e) =>
+              setSetInput({
+                ...setInput,
+                weight: e.target.value,
+              })
+            }
+            className="bg-[#121217] w-full rounded text-center border border-red-900/40 py-1"
+          />
+        )}
 
         <button
           onClick={addSet}
@@ -281,6 +335,54 @@ const ExerciseCard = ({ exercise, updateExercise, onDelete, onDuplicate }) => {
           + Strike
         </button>
       </div>
+      {showDurationPicker && (
+        <div
+          className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 touch-none"
+          onTouchMove={(e) => e.preventDefault()}
+        >
+          <div className="bg-[#0b0b0f] p-5 rounded-xl border border-red-900 w-[90%] max-w-sm">
+            <h2 className="text-center text-red-700 mb-4">Select Duration</h2>
+
+            <Picker value={duration} onChange={setDuration}>
+              {Object.keys(selections).map((name) => (
+                <Picker.Column key={name} name={name}>
+                  {selections[name].map((option) => (
+                    <Picker.Item key={option} value={option}>
+                      <div className="text-white text-xl py-2">
+                        {option}
+                        {name === "hours"
+                          ? "h"
+                          : name === "minutes"
+                            ? "m"
+                            : "s"}
+                      </div>
+                    </Picker.Item>
+                  ))}
+                </Picker.Column>
+              ))}
+            </Picker>
+
+            <button
+              className="mt-5 w-full py-2 bg-red-900 rounded-lg"
+              onClick={() => {
+                const formatted =
+                  `${duration.hours.padStart(2, "0")}:` +
+                  `${duration.minutes.padStart(2, "0")}:` +
+                  `${duration.seconds.padStart(2, "0")}`;
+
+                setSetInput({
+                  ...setInput,
+                  weight: formatted,
+                });
+
+                setShowDurationPicker(false);
+              }}
+            >
+              Done
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
@@ -346,10 +448,15 @@ const Workouts = () => {
         (acc, ex) => {
           ex.sets.forEach((s) => {
             if (s.done) {
-              acc.volume += s.weight * s.reps;
+              // only strength exercises count toward volume
+              if (s.weight !== undefined) {
+                acc.volume += Number(s.weight) * Number(s.reps);
+              }
+
               acc.sets += 1;
             }
           });
+
           return acc;
         },
         { volume: 0, sets: 0 },
@@ -418,10 +525,15 @@ const Workouts = () => {
         (acc, ex) => {
           ex.sets.forEach((s) => {
             if (s.done) {
-              acc.volume += s.weight * s.reps;
+              // cardio sets don't affect lifting volume
+              if (s.weight !== undefined) {
+                acc.volume += Number(s.weight) * Number(s.reps);
+              }
+
               acc.sets += 1;
             }
           });
+
           return acc;
         },
         { volume: 0, sets: 0 },
@@ -461,12 +573,22 @@ const Workouts = () => {
   };
 
   const endWorkout = async () => {
-  
+    const cardioSeconds = exercises.reduce((total, ex) => {
+      ex.sets.forEach((set) => {
+        if (set.done && set.duration) {
+          const [h, m, s] = set.duration.split(":").map(Number);
+
+          total += h * 3600 + m * 60 + s;
+        }
+      });
+
+      return total;
+    }, 0);
     const workoutData = {
       workoutName,
       exercises,
       volume,
-      duration: elapsedTime,
+      duration: elapsedTime + cardioSeconds * 1000,
     };
 
     try {

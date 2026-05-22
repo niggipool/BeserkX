@@ -15,7 +15,7 @@ app.use(
   cors({
     origin: [
       "http://localhost:5137",
-      "http://192.168.1.4:5137",
+      "http://192.168.1.13:5137",
       "https://beserk-x.vercel.app",
     ],
     credentials: true,

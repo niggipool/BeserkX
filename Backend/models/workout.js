@@ -2,7 +2,15 @@ import mongoose from "mongoose";
 
 const setSchema = new mongoose.Schema({
   reps: { type: Number, required: true, min: 0 },
-  weight: { type: Number, required: true, min: 0 },
+  weight: {
+    type: Number,
+    required: false,
+  },
+
+  duration: {
+    type: String,
+    required: false,
+  },
   done: { type: Boolean, default: false },
 });
 
