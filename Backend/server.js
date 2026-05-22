@@ -6,11 +6,13 @@ import authRoutes from "./routes/auth.js";
 import cors from "cors";
 import exerciseRoute from "./routes/exerciseRoute.js";
 import workoutRoute from "./routes/workoutRoute.js";
+import helmet from "helmet";
 
 const app = express();
 const port = process.env.PORT || 5000;
 
-connectDB();
+app.use(helmet());
+
 app.use(
   cors({
     origin: [
@@ -22,6 +24,10 @@ app.use(
   }),
 );
 
+app.get("/", (req, res) => {
+  res.send("Backend running");
+});
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -29,4 +35,13 @@ app.use("/api/auth", authRoutes);
 app.use("/api", exerciseRoute);
 app.use("/api/workouts", workoutRoute);
 
-app.listen(port, "0.0.0.0", () => {});
+const startServer = async () => {
+  try {
+    await connectDB();
+    app.listen(port);
+  } catch (err) {
+    console.error(err);
+  }
+};
+
+startServer();

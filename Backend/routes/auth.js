@@ -17,7 +17,9 @@ const signToken = (id) =>
 const otpStore = new Map();
 
 const transporter = nodemailer.createTransport({
-  service: "gmail",
+  host: "smtp.gmail.com",
+  port: 587,
+  secure: false,
   auth: {
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_PASS,
@@ -67,6 +69,8 @@ router.post("/send-otp", async (req, res) => {
       msg: "OTP sent successfully",
     });
   } catch (err) {
+    console.log("OTP ERROR:", err);
+
     res.status(500).json({
       error: err.message,
     });
@@ -119,8 +123,6 @@ router.post("/verify-reset-otp", async (req, res) => {
     const cleanOtp = otp.toString().trim();
 
     const storedOtp = otpStore.get(email);
-
-
 
     if (!storedOtp || storedOtp !== cleanOtp) {
       return res.status(400).json({
@@ -355,12 +357,10 @@ router.post("/signup", async (req, res) => {
 
 router.get("/me", authMiddleware, (req, res) => {
   res.json({ user: req.user });
-  
 });
 
 router.post("/signin", async (req, res) => {
   try {
-    
     const { email, password } = req.body;
     if (!email || !password)
       return res.status(400).json({ error: "Email and password required" });
