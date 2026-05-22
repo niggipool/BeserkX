@@ -6,6 +6,8 @@ import axios from "axios";
 import upload from "../middleware/upload.js";
 import cloudinary from "../config/cloudinary.js";
 import nodemailer from "nodemailer";
+import dns from "dns";
+dns.setDefaultResultOrder("ipv4first");
 
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -17,15 +19,12 @@ const signToken = (id) =>
 const otpStore = new Map();
 
 const transporter = nodemailer.createTransport({
-  host: "74.125.69.108",
+  host: "smtp.gmail.com",
   port: 587,
   secure: false,
   auth: {
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_PASS,
-  },
-  tls: {
-    rejectUnauthorized: false,
   },
 });
 
@@ -58,6 +57,7 @@ router.post("/send-otp", async (req, res) => {
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
     otpStore.set(email, otp);
+    console.log("Sending email...");
 
     await transporter.sendMail({
       from: process.env.EMAIL_USER,
@@ -68,6 +68,7 @@ router.post("/send-otp", async (req, res) => {
         <p>Your OTP is valid for 5 minutes.</p>
       `,
     });
+    console.log("Email sent");
 
     setTimeout(
       () => {
