@@ -28,7 +28,11 @@ const SelectedExerciseCard = ({ selectedExercise }) => {
             onClick={() => setShowModal(false)} // close on outside click
           >
             <div
-              className="relative bg-[#0b0b0f] p-5 rounded-xl w-[40%] max-h-[90vh] overflow-y-auto border border-red-900/60"
+              className="relative bg-[#0b0b0f] p-5 rounded-xl  w-[95%]
+          sm:w-[85%]
+          md:w-[60%]
+          lg:w-[40%]
+          xl:w-[35%] max-h-[90vh] overflow-y-auto border border-red-900/60 "
               onClick={(e) => e.stopPropagation()} // prevent closing when clicking inside
             >
               <div className="flex justify-between items-center mb-2">
