@@ -8,7 +8,9 @@ import cloudinary from "../config/cloudinary.js";
 import nodemailer from "nodemailer";
 import dns from "dns";
 dns.setDefaultResultOrder("ipv4first");
+import { Resend } from "resend";
 
+const resend = new Resend(process.env.RESEND_API_KEY);
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET;
 const JWT_EXPIRES = process.env.JWT_EXPIRES;
@@ -59,7 +61,7 @@ router.post("/send-otp", async (req, res) => {
     otpStore.set(email, otp);
     console.log("Sending email...");
 
-    await transporter.sendMail({
+    resend.emails.send({
       from: process.env.EMAIL_USER,
       to: email,
       subject: "BeserkX OTP Verification",
@@ -101,7 +103,7 @@ router.post("/forgot-password-otp", async (req, res) => {
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
     otpStore.set(email, otp);
 
-    await transporter.sendMail({
+    resend.emails.send({
       from: process.env.EMAIL_USER,
       to: email,
       subject: "BeserkX Password Reset",
@@ -227,7 +229,7 @@ router.post("/signup", async (req, res) => {
 
     const savedUser = await user.save();
 
-    await transporter.sendMail({
+    resend.emails.send({
       from: process.env.EMAIL_USER,
       to: email,
       subject: "Welcome to BeserkX",
