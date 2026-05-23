@@ -2,7 +2,6 @@ import React, { useContext, useState } from "react";
 import Background from "../Components/Background";
 import { Link, useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
-import API from "../api/axios";
 import { Eye, EyeOff } from "lucide-react";
 
 const Signup = () => {
@@ -10,8 +9,6 @@ const Signup = () => {
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
   const [form, setForm] = useState({ name: "", email: "", password: "" });
-  const [showOtpModal, setShowOtpModal] = useState(false);
-  const [otp, setOtp] = useState("");
 
   const submitHandler = async (e) => {
     e.preventDefault();
@@ -20,29 +17,13 @@ const Signup = () => {
       alert("Fill all fields");
       return;
     }
-    try {
-      await API.post("/auth/send-otp", {
-        email: form.email,
-      });
-      setShowOtpModal(true);
-    } catch (err) {
-      alert(err.response?.data?.error || "Failed to send OTP");
-    }
-  };
 
-  const verifyOtp = async () => {
-    try {
-      const res = await signup({
-        ...form,
-        otp,
-      });
-      if (res.success) {
-        navigate("/dashboard");
-      } else {
-        alert(res.message);
-      }
-    } catch (err) {
-      alert("Invalid Otp");
+    const res = await signup(form);
+
+    if (res.success) {
+      navigate("/dashboard");
+    } else {
+      alert(res.message);
     }
   };
 
@@ -152,90 +133,6 @@ const Signup = () => {
           </div>
         </div>
       </div>
-
-      {showOtpModal && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-[3px] flex items-center justify-center z-50 px-6 text-white">
-          {/* GLOW */}
-          <div className="absolute h-72 w-72 rounded-full bg-red-900/10 blur-3xl"></div>
-
-          {/* MODAL */}
-          <div
-            className="
-        relative
-        z-10
-        bg-[#0b0b0f]
-        p-7
-        rounded-3xl
-        border border-red-900/30
-        w-full
-        max-w-sm
-        shadow-[0_0_40px_rgba(120,0,0,0.2)]
-      "
-          >
-            {/* TITLE */}
-            <div className="mb-6">
-              <p className="text-[11px] tracking-[0.35em] uppercase text-red-700 mb-2">
-                Ritual Verification
-              </p>
-
-              <h1 className="font-semibold text-white text-xl">
-                ENTER THE BRAND
-              </h1>
-
-              <p className="text-gray-500 text-sm mt-3">
-                Prove your resolve and continue the struggle.
-              </p>
-            </div>
-
-            {/* INPUT */}
-            <input
-              type="text"
-              placeholder="Enter the mark..."
-              value={otp}
-              onChange={(e) => setOtp(e.target.value)}
-              className="
-          w-full
-          px-4
-          py-3
-          rounded-xl
-          bg-black/40
-          border border-red-900/30
-          outline-none
-          focus:border-red-700
-          focus:ring-1
-          focus:ring-red-900
-          tracking-[0.3em]
-          text-center
-          text-lg
-        "
-            />
-
-            {/* BUTTON */}
-            <button
-              onClick={verifyOtp}
-              className="
-          mt-5
-          w-full
-          py-3
-          rounded-xl
-          bg-red-900/90
-          hover:bg-red-800
-          transition
-          font-semibold
-          tracking-wide
-          shadow-[0_0_20px_rgba(120,0,0,0.35)]
-        "
-            >
-              SEAL THE OATH
-            </button>
-
-            {/* FOOTER */}
-            <p className="text-center text-xs text-gray-600 mt-5 italic">
-              The Brand remembers every sacrifice.
-            </p>
-          </div>
-        </div>
-      )}
     </>
   );
 };
