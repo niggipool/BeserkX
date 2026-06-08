@@ -113,6 +113,43 @@ router.post("/signin", async (req, res) => {
   }
 });
 
+router.patch("/body-stats", authMiddleware, async (req, res) => {
+  try {
+    const { weight, height, age, sex, activityLevel, goal } = req.body;
+
+    const user = await userModel.findById(req.user._id || req.user.id);
+
+    if (!user) {
+      return res.status(404).json({
+        error: "User not found",
+      });
+    }
+
+    user.weight = weight;
+    user.height = height;
+    user.age = age;
+    user.sex = sex;
+    user.activityLevel = activityLevel;
+    user.goal = goal;
+
+    user.bodyProfileCompleted = true;
+
+    await user.save();
+
+    res.status(200).json({
+      msg: "Body stats updated",
+      user,
+    });
+  } catch (err) {
+    console.log("BODY STATS ERROR:");
+    console.log(err);
+
+    res.status(500).json({
+      error: err.message,
+    });
+  }
+});
+
 router.put(
   "/update-profile",
   authMiddleware,

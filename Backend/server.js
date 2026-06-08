@@ -6,6 +6,7 @@ import authRoutes from "./routes/auth.js";
 import cors from "cors";
 import exerciseRoute from "./routes/exerciseRoute.js";
 import workoutRoute from "./routes/workoutRoute.js";
+import macrosRoute from "./routes/macros.js";
 import helmet from "helmet";
 
 const app = express();
@@ -17,7 +18,7 @@ app.use(
   cors({
     origin: [
       "http://localhost:5137",
-      "http://192.168.1.13:5137",
+      "http://192.168.1.8:5137",
       "https://beserk-x.vercel.app",
     ],
     credentials: true,
@@ -34,6 +35,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use("/api/auth", authRoutes);
 app.use("/api", exerciseRoute);
 app.use("/api/workouts", workoutRoute);
+app.use("/api/macros", macrosRoute);
 
 const startServer = async () => {
   try {

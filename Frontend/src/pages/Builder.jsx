@@ -58,10 +58,10 @@ const Builder = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="relative min-h-screen p-3 md:p-6 text-[#d4c8c8] overflow-hidden">
+    <div className="relative min-h-screen p-6 md:p-6 text-[#d4c8c8] overflow-hidden">
       {/* HEADER */}
       <div className="mb-6">
-        <h1 className="text-4xl text-red-700 tracking-wide berserk-font leading-[0.9]">
+        <h1 className="text-4xl text-red-700 tracking-wide berserk-font ">
           TRAINING
           <span className="block md:inline"> TECHNIQUES</span>
         </h1>

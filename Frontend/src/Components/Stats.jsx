@@ -38,7 +38,6 @@ const Stats = () => {
     try {
       const res = await API.get("/workouts");
       setWorkout(res.data);
-     
     } catch (err) {
       console.error(err);
     }
@@ -139,7 +138,7 @@ const Stats = () => {
         w-full
         relative
         bg-[#0a0a0a]
-        border border-red-900/60
+        border border-red-900/30
         rounded-2xl
         p-4 md:p-5=10
         text-white

@@ -18,6 +18,7 @@ import { registerSW } from "./serviceWorker";
 import Macros from "./pages/Macros";
 import Settings from "./pages/Settings";
 import InstallGuide from "./pages/InstallGuide";
+import { MacroProvider } from "./context/MacroContext";
 
 function ProtectedRoute({ children, splashActive }) {
   const { user, loading } = useAuth();
@@ -72,6 +73,7 @@ const App = () => {
   return (
     <div>
       <Background />
+
       <Routes>
         <Route
           path="/signup"

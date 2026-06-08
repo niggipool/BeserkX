@@ -24,6 +24,22 @@ const userSchema = new mongoose.Schema(
     profilePic: {
       type: String,
     },
+    weight: Number,
+    height: Number,
+    age: Number,
+
+    sex: {
+      type: String,
+      enum: ["male", "female"],
+      default: "",
+    },
+
+    activityLevel: String,
+    goal: String,
+    bodyProfileCompleted: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true },
 );

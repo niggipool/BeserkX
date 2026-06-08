@@ -29,7 +29,6 @@ export const AuthProvider = ({ children }) => {
 
   const signin = async (FormData) => {
     try {
-     
       const res = await API.post("/auth/signin", FormData);
       localStorage.setItem("BerserkX_token", res.data.token);
       setUser(res.data.user);
@@ -52,6 +51,24 @@ export const AuthProvider = ({ children }) => {
       return {
         success: false,
         message: err.response?.data?.error || "Signup failed",
+      };
+    }
+  };
+
+  const updateBodyStats = async (data) => {
+    try {
+      const res = await API.patch("/auth/body-stats", data);
+
+      setUser(res.data.user);
+
+      return {
+        success: true,
+        user: res.data.user,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.error || "Failed to update body stats",
       };
     }
   };
@@ -108,6 +125,7 @@ export const AuthProvider = ({ children }) => {
         logout,
         updateProfile,
         changePassword,
+        updateBodyStats,
       }}
     >
       {children}

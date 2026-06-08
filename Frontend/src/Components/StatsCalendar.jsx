@@ -163,7 +163,7 @@ const StatsCalendar = () => {
   };
 
   return (
-    <div className="bg-[#0a0a0a] relative text-white p-4 rounded-2xl w-full max-w-md outline-1 outline-red-700">
+    <div className="bg-[#0a0a0a] relative text-white p-4 rounded-2xl w-full max-w-md outline-1 outline-red-900/30">
       <h1 className="text-lg font-semibold">Calender</h1>
 
       {renderHeader()}
