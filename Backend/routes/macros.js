@@ -94,7 +94,17 @@ router.post("/today", authMiddleware, async (req, res) => {
 
 router.post("/meal", authMiddleware, async (req, res) => {
   try {
-    const { name, calories, protein, carbs, fats, fiber } = req.body;
+    const {
+      name,
+      mealType,
+      quantity,
+      unit,
+      calories,
+      protein,
+      carbs,
+      fats,
+      fiber,
+    } = req.body;
 
     const { start, end } = getTodayRange();
 
@@ -113,6 +123,9 @@ router.post("/meal", authMiddleware, async (req, res) => {
 
     const meal = {
       name,
+      mealType,
+      quantity,
+      unit,
       calories,
       protein,
       carbs,

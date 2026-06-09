@@ -6,6 +6,22 @@ const mealSchema = new mongoose.Schema({
     required: true,
   },
 
+  mealType: {
+    type: String,
+    enum: ["breakfast", "lunch", "dinner", "snack"],
+    default: "snack",
+  },
+
+  quantity: {
+    type: Number,
+    default: 1,
+  },
+
+  unit: {
+    type: String,
+    default: "serving",
+  },
+
   calories: {
     type: Number,
     default: 0,

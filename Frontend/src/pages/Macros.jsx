@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useMacros } from "../context/MacroContext";
 import API from "../api/axios";
+import { useNavigate } from "react-router-dom";
 
 const MacroBar = ({ title, current, goal }) => {
   const percentage = Math.min((current / goal) * 100, 100);
@@ -36,6 +37,16 @@ const Macros = () => {
     useMacros();
 
   const { user } = useAuth();
+
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!user) return;
+
+    if (!user.bodyProfileCompleted) {
+      alert("Complete your Warrior Stats before using Macros.");
+      navigate("/profile");
+    }
+  }, [user, navigate]);
 
   const activityMultipliers = {
     light: 1.375,
@@ -82,7 +93,9 @@ const Macros = () => {
 
   const [ration, setRation] = useState({
     name: "",
+    mealType: "snack",
     quantity: 1,
+    unit: "serving",
     calories: "",
     fiber: "",
     protein: "",
@@ -344,11 +357,13 @@ const Macros = () => {
               "
             >
               <div className="flex justify-between items-center">
-                <h3 className="font-semibold text-lg">
-                  {food.quantity > 1
-                    ? `${food.quantity}x ${food.name}`
-                    : food.name}
-                </h3>
+                <div>
+                  <h3 className="font-semibold text-lg">{food.name}</h3>
+
+                  <p className="text-xs text-red-700 capitalize">
+                    {food.mealType} • {food.quantity} {food.unit}
+                  </p>
+                </div>
 
                 <span className="text-red-800">{food.calories} kcal</span>
               </div>
@@ -411,27 +426,77 @@ const Macros = () => {
           "
               />
 
-              <input
-                type="number"
-                placeholder="Quantity"
-                value={ration.quantity}
+              <div className="grid grid-cols-2 gap-3">
+                <input
+                  type="number"
+                  placeholder="Quantity"
+                  value={ration.quantity}
+                  onChange={(e) =>
+                    setRation({
+                      ...ration,
+                      quantity: e.target.value,
+                    })
+                  }
+                  className="
+      bg-black
+      border
+      border-red-900/30
+      rounded-xl
+      px-4
+      py-3
+      outline-none
+    "
+                />
+
+                <select
+                  value={ration.unit}
+                  onChange={(e) =>
+                    setRation({
+                      ...ration,
+                      unit: e.target.value,
+                    })
+                  }
+                  className="
+      bg-black
+      border
+      border-red-900/30
+      rounded-xl
+      px-4
+      py-3
+      outline-none
+    "
+                >
+                  <option value="serving">Serving</option>
+                  <option value="g">Grams</option>
+                  <option value="ml">ML</option>
+                  <option value="pcs">Pieces</option>
+                </select>
+              </div>
+
+              <select
+                value={ration.mealType}
                 onChange={(e) =>
                   setRation({
                     ...ration,
-                    quantity: e.target.value,
+                    mealType: e.target.value,
                   })
                 }
                 className="
-            w-full
-            bg-black
-            border
-            border-red-900/30
-            rounded-xl
-            px-4
-            py-3
-            outline-none
-          "
-              />
+    w-full
+    bg-black
+    border
+    border-red-900/30
+    rounded-xl
+    px-4
+    py-3
+    outline-none
+  "
+              >
+                <option value="breakfast">Breakfast</option>
+                <option value="lunch">Lunch</option>
+                <option value="dinner">Dinner</option>
+                <option value="snack">Snack</option>
+              </select>
 
               <input
                 type="number"
@@ -557,20 +622,30 @@ const Macros = () => {
 
                 <button
                   onClick={async () => {
+                    const quantity = Number(ration.quantity) || 1;
+
+                    const multiplier = ration.unit === "pcs" ? quantity : 1;
+
                     const res = await addMeal({
                       name: ration.name,
-                      quantity: Number(ration.quantity),
-                      calories: Number(ration.calories),
-                      protein: Number(ration.protein),
-                      carbs: Number(ration.carbs),
-                      fats: Number(ration.fats),
-                      fiber: Number(ration.fiber),
+                      mealType: ration.mealType,
+                      quantity,
+                      unit: ration.unit,
+
+                      calories: Number(ration.calories) * multiplier,
+                      protein: Number(ration.protein) * multiplier,
+                      carbs: Number(ration.carbs) * multiplier,
+                      fats: Number(ration.fats) * multiplier,
+                      fiber: Number(ration.fiber) * multiplier,
                     });
 
                     if (res.success) {
                       setRation({
                         name: "",
+                        mealType: "snack",
                         quantity: 1,
+                        unit: "serving",
+
                         calories: "",
                         protein: "",
                         carbs: "",

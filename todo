@@ -1,7 +1,14 @@
-#macrosSchema
-#macros day linking
-#following-followers page-account->profile
-#calGoal on Dashboard
+#macrosSchema                                     ||                          
+#macros day linking                               ||
+#following-followers page-account->profile 
+#calGoal on Dashboard                             ||
 #workoutvalidation-confirmation
 #workouts-clickable-post (opt)
-#user Search
+#user Search                             
+
+
+
+
+#update stats ? = warfuel                         ||
+#war fuel quantity not working                    ||
+#addscroller to quantity div                      |meh

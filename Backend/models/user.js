@@ -31,11 +31,18 @@ const userSchema = new mongoose.Schema(
     sex: {
       type: String,
       enum: ["male", "female"],
-      default: "",
+      default: null,
     },
 
-    activityLevel: String,
-    goal: String,
+    activityLevel: {
+      type: String,
+      enum: ["light", "moderate", "active", "very_active"],
+    },
+
+    goal: {
+      type: String,
+      enum: ["cut", "maintain", "bulk"],
+    },
     bodyProfileCompleted: {
       type: Boolean,
       default: false,
