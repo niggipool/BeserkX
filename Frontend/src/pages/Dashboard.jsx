@@ -17,9 +17,9 @@ const Dashboard = () => {
     const res = await API.get("/workouts");
 
     setWorkout(res.data);
-  };
+  };  
 
-  const volume = () => {
+  const volume = () => {    
     let vol = 0;
 
     workout.forEach((ex) => {

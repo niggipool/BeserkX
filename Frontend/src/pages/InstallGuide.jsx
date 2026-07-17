@@ -3,7 +3,7 @@ const InstallGuide = () => {
 
   const isIOS = /iphone|ipad|ipod/.test(userAgent) && !window.MSStream;
   const isAndroid = /android/.test(userAgent);
-  
+
   return (
     <div
       className="

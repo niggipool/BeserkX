@@ -10,7 +10,7 @@ import Workouts from "./pages/Workouts";
 import Layout from "./Components/Layout";
 import Profile from "./pages/Profile";
 import SplashScreen from "./pages/SplashScreen";
-
+import Landing from "./pages/Landing";
 import Builder from "./pages/Builder";
 import MuscleBuilder from "./pages/MuscleBuilder";
 import Progress from "./pages/Progress";
@@ -67,14 +67,24 @@ const App = () => {
     );
   }
 
-  if (!isStandalone && isMobile) {
-    return <InstallGuide />;
-  }
   return (
     <div>
       <Background />
 
       <Routes>
+        <Route
+          path="/"
+          element={
+            isStandalone ? (
+              <ProtectedRoute>
+                <Navigate to="/dashboard" replace />
+              </ProtectedRoute>
+            ) : (
+              <Landing />
+            )
+          }
+        />
+        <Route path="/install" element={<InstallGuide />} />
         <Route
           path="/signup"
           element={
@@ -83,7 +93,6 @@ const App = () => {
             </PublicRoute>
           }
         />
-
         <Route
           path="/signin"
           element={
@@ -92,16 +101,14 @@ const App = () => {
             </PublicRoute>
           }
         />
+
         <Route
-          path="/"
           element={
             <ProtectedRoute>
               <Layout />
             </ProtectedRoute>
           }
         >
-          <Route index element={<Navigate to="/dashboard" replace />} />
-
           <Route
             path="/dashboard"
             element={

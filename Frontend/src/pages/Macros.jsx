@@ -177,7 +177,7 @@ const Macros = () => {
   }, [user]);
 
   return (
-    <div className="min-h-screen p-6 text-[#d4c8c8]">
+    <div className="min-h-screen p-6 text-[#d4c8c8] ">
       {/* HEADER */}
       <div className="mb-6">
         <h1 className="berserk-font text-4xl text-red-700">FUEL OF WAR</h1>
