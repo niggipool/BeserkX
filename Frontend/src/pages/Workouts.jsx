@@ -668,7 +668,7 @@ const Workouts = () => {
     <div className="relative  bg-transparent min-h-screen text-[#d4c8c8] ">
       {/* HEADER */}
       <div className="flex flex-col p-6">
-        <h1 className=" text-4xl text-red-700 tracking-wide berserk-font leading-none">
+        <h1 className=" text-4xl  tracking-wide berserk-font leading-none">
           BATTLE
           <span className="mt-1 md:mt-0 block md:inline"> LOG</span>
         </h1>

@@ -129,7 +129,7 @@ const Settings = () => {
       <div className="max-w-3xl mx-auto p-4 rounded-lg opacity-85 ">
         {/* HEADER */}
         <div className="mb-8">
-          <h1 className="text-3xl  text-red-700 berserk-font ">Settings</h1>
+          <h1 className="text-3xl   berserk-font ">Settings</h1>
           <p className="text-gray-400 mt-1">
             Manage your preferences and account
           </p>

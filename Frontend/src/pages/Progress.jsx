@@ -61,7 +61,7 @@ const Progress = () => {
     <div className="relative p-6  min-h-screen text-[#d4c8c8]">
       {/* HEADER */}
       <div className="mb-8">
-        <h1 className="text-4xl text-red-700 tracking-wide berserk-font">
+        <h1 className="text-4xl  tracking-wide berserk-font">
           WAR RECORDS
         </h1>
 

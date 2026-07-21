@@ -61,7 +61,7 @@ const Builder = () => {
     <div className="relative min-h-screen p-6 md:p-6 text-[#d4c8c8] overflow-hidden">
       {/* HEADER */}
       <div className="mb-6">
-        <h1 className="text-4xl text-red-700 tracking-wide berserk-font ">
+        <h1 className="text-4xl  tracking-wide berserk-font ">
           TRAINING
           <span className="block md:inline"> TECHNIQUES</span>
         </h1>

@@ -453,9 +453,9 @@ function Navbar() {
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.3 }}
-              className={`overflow-hidden border-t lg:hidden ${theme === "dark" ? "border-white/10 bg-black/90" : "border-black/10 bg-white/90"}`}
+              className={`overflow-hidden border-t lg:hidden ${theme === "dark" ? "border-white/10 bg-black/20" : "border-black/10 bg-white/90"}`}
             >
-              <div className="flex flex-col gap-4 px-6 py-6">
+              <div className="flex flex-col gap-4 px-2 py-6">
                 {NAV_LINKS.map((link) => (
                   <a
                     key={link.href}
@@ -522,14 +522,14 @@ function Hero() {
     <section
       id="top"
       ref={ref}
-      className="relative flex min-h-[100svh] items-center overflow-hidden pt-24 pb-12 sm:pt-24 lg:min-h-screen"
+      className="relative flex min-h-[100svh] items-center overflow-hidden pt-24 pb-12 sm:pt-30 lg:min-h-screen "
     >
-      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-6 px-5 sm:px-8 lg:grid-cols-2 lg:gap-10">
+      <div className="mx-auto  w-full max-w-7xl grid-cols-1 items-left gap-6 px-5 sm:px-8 lg:grid-cols-2 lg:gap-10">
         {" "}
         {/* Left Side */}
         <motion.div
           style={{ y: yText, opacity }}
-          className="order-2 lg:order-1 text-center lg:text-left"
+          className="order-2 lg:order-1 text-center lg:text-left pt-125 lg:pt-0"
         >
           <Reveal>
             <span
@@ -577,7 +577,10 @@ function Hero() {
             </p>
           </Reveal>
 
-          <Reveal custom={3} className="mt-9 flex flex-wrap gap-4">
+          <Reveal
+            custom={3}
+            className="mt-9 flex justify-center gap-4 lg:justify-start"
+          >
             <BxButton as="a" href="signup" variant="primary">
               Get Started
             </BxButton>
@@ -591,7 +594,7 @@ function Hero() {
       </div>
       <motion.div
         style={{ y: ySword }}
-        className=" right-0 z-0 w-full lg:w-[60%] h-[700px] absolute "
+        className=" absolute right-[13%] top-15 lg:top-[20%] h-[600px] w-fit  lg:w-[500px] lg:h-[700px]  "
       >
         <SoloHero />
       </motion.div>
@@ -754,18 +757,30 @@ function Features() {
    ========================================================================== */
 
 const SCREENS = [
-  { name: "Dashboard", accent: "from-[var(--bx-crimson)] to-transparent" },
+  {
+    name: "Dashboard",
+    image: "./public/dashboard.png",
+  },
   {
     name: "Workout Builder",
-    accent: "from-[var(--bx-crimson-bright)] to-transparent",
+    image: "./public/builder.png",
   },
-  { name: "Workout Logger", accent: "from-[var(--bx-silver)] to-transparent" },
+  {
+    name: "Workout Logger",
+    image: "./public/workout.png",
+  },
   {
     name: "Progress Charts",
-    accent: "from-[var(--bx-crimson)] to-transparent",
+    image: "./public/progress.png",
   },
-  { name: "Macros", accent: "from-[var(--bx-crimson-bright)] to-transparent" },
-  { name: "Profile", accent: "from-[var(--bx-silver)] to-transparent" },
+  {
+    name: "Macros",
+    image: "./public/macros.png",
+  },
+  {
+    name: "Profile",
+    image: "./public/profile.png",
+  },
 ];
 
 function PhoneMockup({ screen, i }) {
@@ -788,33 +803,15 @@ function PhoneMockup({ screen, i }) {
         }`}
       >
         <div
-          className={`absolute left-1/2 top-1.5 h-1.5 w-10 -translate-x-1/2 rounded-full ${theme === "dark" ? "bg-black/60" : "bg-black/10"}`}
-        />
-        <div
-          className={`h-full w-full bg-gradient-to-b ${screen.accent} ${theme === "dark" ? "opacity-20" : "opacity-10"}`}
+          className={`flex h-full flex-col rounded-xl overflow-hidden ${
+            theme === "dark" ? "bg-white/[0.03]" : "bg-black/[0.02]"
+          }`}
         >
-          <div className="flex h-full flex-col gap-2 p-4 pt-8">
-            <div
-              className={`h-2 w-16 rounded ${theme === "dark" ? "bg-white/20" : "bg-black/15"}`}
-            />
-            <div
-              className={`mt-1 h-14 w-full rounded-lg ${theme === "dark" ? "bg-white/10" : "bg-black/5"}`}
-            />
-            <div
-              className={`h-8 w-full rounded-lg ${theme === "dark" ? "bg-white/10" : "bg-black/5"}`}
-            />
-            <div
-              className={`h-8 w-3/4 rounded-lg ${theme === "dark" ? "bg-white/10" : "bg-black/5"}`}
-            />
-            <div className="mt-auto flex gap-2">
-              <div
-                className={`h-6 w-6 rounded-full ${theme === "dark" ? "bg-[var(--bx-crimson)]/60" : "bg-[var(--bx-blue)]/50"}`}
-              />
-              <div
-                className={`h-6 flex-1 rounded-full ${theme === "dark" ? "bg-white/10" : "bg-black/5"}`}
-              />
-            </div>
-          </div>
+          <img
+            src={screen.image}
+            alt={screen.name}
+            className="h-full w-full object-fit"
+          />
         </div>
       </div>
       <p
@@ -1055,27 +1052,21 @@ function PWASection() {
           <motion.div
             animate={{ y: [0, -10, 0] }}
             transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-            className={`relative h-80 w-48 rounded-[2rem] border-[6px] p-3 shadow-2xl ${theme === "dark" ? "border-[#2a2a2e] bg-[#0d0d0f]" : "border-[#dfe1e6] bg-white"}`}
+            className={`relative h-80 w-48 rounded-[2rem] border-[3px] p-1.5 shadow-2xl ${theme === "dark" ? "border-[#2a2a2e] bg-[#0d0d0f]" : "border-[#dfe1e6] bg-white"}`}
           >
             <div
-              className={`flex h-full flex-col items-center justify-center gap-4 rounded-xl ${theme === "dark" ? "bg-white/[0.03]" : "bg-black/[0.02]"}`}
+              className={`flex h-full flex-col rounded-xl overflow-hidden ${
+                theme === "dark" ? "bg-white/[0.03]" : "bg-black/[0.02]"
+              }`}
             >
-              <motion.div
-                animate={{ scale: [1, 1.08, 1] }}
-                transition={{ duration: 2, repeat: Infinity }}
-                className={`grid h-16 w-16 place-items-center rounded-2xl text-2xl ${theme === "dark" ? "bg-[var(--bx-crimson)] text-white" : "bg-[var(--bx-blue)] text-white"}`}
-              >
-                <GiBroadsword />
-              </motion.div>
-              <FaPlusSquare
-                className={
-                  theme === "dark"
-                    ? "text-[var(--bx-silver)]/60"
-                    : "text-black/40"
-                }
+              <img
+                className="flex-1 w-full object-cover"
+                src="./public/homescreen.png"
+                alt="Home Screen"
               />
+
               <p
-                className={`text-xs ${theme === "dark" ? "text-[var(--bx-silver)]/60" : "text-black/40"}`}
+                className={`absolute left-1/2 top-[57%] -translate-x-1/2 -translate-y-1/2 py-3 text-center text-xs text-[var(--bx-silver)]/60 `}
               >
                 Add to Home Screen
               </p>

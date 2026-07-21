@@ -180,7 +180,7 @@ const Macros = () => {
     <div className="min-h-screen p-6 text-[#d4c8c8] ">
       {/* HEADER */}
       <div className="mb-6">
-        <h1 className="berserk-font text-4xl text-red-700">FUEL OF WAR</h1>
+        <h1 className="berserk-font text-4xl ">FUEL OF WAR</h1>
 
         <p className="text-zinc-500 mt-2">
           A warrior marches on what he consumes.
@@ -293,7 +293,9 @@ const Macros = () => {
         <div className="bg-[#0b0b0f] border border-red-900/40 rounded-xl p-4 text-center">
           <p className="text-red-700 text-sm">Carbs</p>
 
-          <h2 className="text-2xl font-bold">{totals.carbs}g</h2>
+          <h2 className="text-2xl font-bold">
+            {Number(totals.carbs).toFixed(1)}g
+          </h2>
         </div>
 
         <div className="bg-[#0b0b0f] border border-red-900/40 rounded-xl p-4 text-center">
@@ -314,7 +316,11 @@ const Macros = () => {
             goal={proteinGoal}
           />
 
-          <MacroBar title="Carbs" current={totals.carbs} goal={carbGoal} />
+          <MacroBar
+            title="Carbs"
+            current={Number(totals.carbs).toFixed(1)}
+            goal={carbGoal}
+          />
 
           <MacroBar title="Fat" current={totals.fats} goal={fatGoal} />
 
@@ -370,7 +376,7 @@ const Macros = () => {
               <div className="grid grid-cols-2 md:grid-cols-4 mt-3 gap-3 text-sm text-zinc-400">
                 <span>Protein: {food.protein}g</span>
 
-                <span>Carbs: {food.carbs}g</span>
+                <span>Carbs: {Number(totals.carbs).toFixed(1)}g</span>
 
                 <span>Fat: {food.fats}g</span>
 
@@ -625,6 +631,7 @@ const Macros = () => {
                     const quantity = Number(ration.quantity) || 1;
 
                     const multiplier = ration.unit === "pcs" ? quantity : 1;
+                    const round1 = (num) => Math.round(num * 10) / 10;
 
                     const res = await addMeal({
                       name: ration.name,
@@ -632,11 +639,11 @@ const Macros = () => {
                       quantity,
                       unit: ration.unit,
 
-                      calories: Number(ration.calories) * multiplier,
-                      protein: Number(ration.protein) * multiplier,
-                      carbs: Number(ration.carbs) * multiplier,
-                      fats: Number(ration.fats) * multiplier,
-                      fiber: Number(ration.fiber) * multiplier,
+                      calories: round1(Number(ration.calories) * multiplier),
+                      protein: round1(Number(ration.protein) * multiplier),
+                      carbs: round1(Number(ration.carbs) * multiplier),
+                      fats: round1(Number(ration.fats) * multiplier),
+                      fiber: round1(Number(ration.fiber) * multiplier),
                     });
 
                     if (res.success) {

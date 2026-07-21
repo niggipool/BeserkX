@@ -52,6 +52,9 @@ export default function SoloHero() {
     <Canvas
       camera={{ position: [-0.6, 0, 4], fov: 40 }}
       gl={{ antialias: true, alpha: true }}
+      style={{
+        touchAction: "pan-y",
+      }}
     >
       <ambientLight intensity={0.4} />
       <hemisphereLight intensity={0.8} groundColor="#0d0d0d" color="#ffffff" />

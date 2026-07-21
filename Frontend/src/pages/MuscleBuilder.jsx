@@ -308,7 +308,7 @@ const MuscleBuilder = () => {
       {/* HEADER */}
 
       <div className="flex items-end justify-between mb-5">
-        <h1 className="text-4xl text-red-700 capitalize berserk-font leading-[0.9]">
+        <h1 className="text-4xl capitalize berserk-font leading-[0.9]">
           {muscle}
           <span className="block md:inline"> Training</span>
         </h1>
