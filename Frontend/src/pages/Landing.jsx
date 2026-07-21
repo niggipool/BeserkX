@@ -1043,7 +1043,7 @@ function PWASection() {
             >
               <img
                 className="flex-1 w-full object-cover"
-                src="./public/homescreen.png"
+                src="/homescreen.png"
                 alt="Home Screen"
               />
 
