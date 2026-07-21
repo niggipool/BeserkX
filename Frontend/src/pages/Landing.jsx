@@ -470,7 +470,7 @@ function Navbar() {
                     {link.label}
                   </a>
                 ))}
-                <div className="mt-2 flex items-center gap-3">
+                <div className="mt-2 flex items-center gap-2">
                   <button
                     onClick={toggleTheme}
                     className={`grid h-10 w-10 place-items-center rounded-full border ${theme === "dark" ? "border-white/15 text-white" : "border-black/15 text-black"}`}
@@ -481,7 +481,7 @@ function Navbar() {
                     as="a"
                     href="signin"
                     variant="ghost"
-                    className="flex-1 text-sm"
+                    className="flex-1 min-w-0 whitespace-nowrap text-sm"
                   >
                     Sign In
                   </BxButton>
@@ -489,7 +489,7 @@ function Navbar() {
                     as="a"
                     href="signup"
                     variant="primary"
-                    className="flex-2 text-sm w-10"
+                    className="flex-1 min-w-0 whitespace-nowrap text-sm"
                   >
                     Get Started
                   </BxButton>

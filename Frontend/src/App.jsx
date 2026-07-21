@@ -88,17 +88,25 @@ const App = () => {
         <Route
           path="/signup"
           element={
-            <PublicRoute>
-              <Signup />
-            </PublicRoute>
+            isMobile && !isStandalone ? (
+              <Navigate to="/install" replace />
+            ) : (
+              <PublicRoute>
+                <Signup />
+              </PublicRoute>
+            )
           }
         />
         <Route
           path="/signin"
           element={
-            <PublicRoute>
-              <Signin />
-            </PublicRoute>
+            isMobile && !isStandalone ? (
+              <Navigate to="/install" replace />
+            ) : (
+              <PublicRoute>
+                <Signin />
+              </PublicRoute>
+            )
           }
         />
 
