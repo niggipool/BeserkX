@@ -455,7 +455,7 @@ function Navbar() {
               transition={{ duration: 0.3 }}
               className={`overflow-hidden border-t lg:hidden ${theme === "dark" ? "border-white/10 bg-black/20" : "border-black/10 bg-white/90"}`}
             >
-              <div className="flex flex-col gap-4 px-2 py-6">
+              <div className="flex flex-col gap-4 py-6">
                 {NAV_LINKS.map((link) => (
                   <a
                     key={link.href}
@@ -489,7 +489,7 @@ function Navbar() {
                     as="a"
                     href="signup"
                     variant="primary"
-                    className="flex-1 text-sm"
+                    className="flex-2 text-sm w-10"
                   >
                     Get Started
                   </BxButton>
