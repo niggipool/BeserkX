@@ -757,30 +757,12 @@ function Features() {
    ========================================================================== */
 
 const SCREENS = [
-  {
-    name: "Dashboard",
-    image: "./public/dashboard.png",
-  },
-  {
-    name: "Workout Builder",
-    image: "./public/builder.png",
-  },
-  {
-    name: "Workout Logger",
-    image: "./public/workout.png",
-  },
-  {
-    name: "Progress Charts",
-    image: "./public/progress.png",
-  },
-  {
-    name: "Macros",
-    image: "./public/macros.png",
-  },
-  {
-    name: "Profile",
-    image: "./public/profile.png",
-  },
+  { name: "Dashboard", image: "/dashboard.png" },
+  { name: "Workout", image: "/workout.png" },
+  { name: "Macros", image: "/macros.png" },
+  { name: "Profile", image: "/profile.png" },
+  { name: "Progress", image: "/progress.png" },
+  { name: "Builder", image: "/builder.png" },
 ];
 
 function PhoneMockup({ screen, i }) {
