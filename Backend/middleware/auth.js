@@ -1,8 +1,8 @@
 import jwt from "jsonwebtoken";
 import userModel from "../models/user.js";
 
-
 export const authMiddleware = async (req, res, next) => {
+
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {

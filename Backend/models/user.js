@@ -9,6 +9,10 @@ const userSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    username: { type: String, lowercase: true, trim: true, match: /^[a-z0-9_]{3,24}$/ },
+    bio: { type: String, maxlength: 280, default: "" },
+    profileVisibility: { type: String, enum: ["public", "private"], default: "public" },
+    shareWorkouts: { type: Boolean, default: true },
     email: {
       type: String,
       required: true,
@@ -24,9 +28,34 @@ const userSchema = new mongoose.Schema(
     profilePic: {
       type: String,
     },
+    weight: Number,
+    height: Number,
+    age: Number,
+
+    sex: {
+      type: String,
+      enum: ["male", "female"],
+      default: null,
+    },
+
+    activityLevel: {
+      type: String,
+      enum: ["light", "moderate", "active", "very_active"],
+    },
+
+    goal: {
+      type: String,
+      enum: ["cut", "maintain", "bulk"],
+    },
+    bodyProfileCompleted: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true },
 );
+
+userSchema.index({ username: 1 }, { unique: true, partialFilterExpression: { username: { $type: "string" } } });
 
 userSchema.pre("save", async function () {
   if (!this.isModified("password")) return;

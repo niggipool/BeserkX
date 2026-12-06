@@ -6,7 +6,6 @@ body,
   padding: 0;
   width: 100%;
   height: 100%;
-  overflow: hidden; /* IMPORTANT */
   background: #000;
 }
 .scrollbar-hide::-webkit-scrollbar {
@@ -253,6 +252,121 @@ input::-webkit-inner-spin-button {
 }
 body {
   overscroll-behavior: none;
+}
+
+/* App theme tokens. BerserkX deliberately preserves the original blood-red UI. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --app-bg: #000000;
+  --app-panel: #161616;
+  --app-panel-muted: #262626;
+  --app-text: #ffffff;
+  --app-muted: #bdbdbd;
+  --app-accent: #ffb34d;
+  --app-accent-text: #000000;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --app-bg: #ffffff;
+  --app-panel: #ffffff;
+  --app-panel-muted: #f1f1f1;
+  --app-text: #000000;
+  --app-muted: #555555;
+  --app-accent: #000000;
+  --app-accent-text: #ffffff;
+}
+
+html[data-theme="dark"] body,
+html[data-theme="light"] body,
+html[data-theme="dark"] #root,
+html[data-theme="light"] #root {
+  background: var(--app-bg);
+  color: var(--app-text);
+}
+
+html:not([data-theme="berserkX"]) .theme-background {
+  display: none;
+}
+
+/* Existing screens use Tailwind utility colors. These bridges let all of them
+   inherit the selected non-BerserkX palette without rewriting every screen. */
+html:not([data-theme="berserkX"]) .app-shell main,
+html:not([data-theme="berserkX"]) .app-shell aside {
+  color: var(--app-text);
+}
+
+html:not([data-theme="berserkX"]) .app-shell [class*="bg-[#0a0a0a]"],
+html:not([data-theme="berserkX"]) .app-shell [class*="bg-[#0b0b0f]"],
+html:not([data-theme="berserkX"]) .app-shell [class*="bg-[#0f0f13]"],
+html:not([data-theme="berserkX"]) .app-shell [class*="bg-[#111]"],
+html:not([data-theme="berserkX"]) .app-shell [class~="bg-black"],
+html:not([data-theme="berserkX"]) .app-shell [class~="bg-[#121217]"] {
+  background-color: var(--app-panel) !important;
+}
+
+html:not([data-theme="berserkX"]) .app-shell [class*="bg-[#1a1a22]"],
+html:not([data-theme="berserkX"]) .app-shell [class*="bg-[#1a1a1f]"] {
+  background-color: var(--app-panel-muted) !important;
+}
+
+html:not([data-theme="berserkX"]) .app-shell [class*="text-gray-"],
+html:not([data-theme="berserkX"]) .app-shell [class*="text-zinc-"],
+html:not([data-theme="berserkX"]) .app-shell [class*="text-[#d4c8c8]"] {
+  color: var(--app-muted) !important;
+}
+
+html:not([data-theme="berserkX"]) .app-shell [class*="text-white"] {
+  color: var(--app-text) !important;
+}
+
+html:not([data-theme="berserkX"]) .app-shell [class*="border-red-"],
+html:not([data-theme="berserkX"]) .app-shell [class*="border-[#222]"] {
+  border-color: color-mix(in srgb, var(--app-accent) 35%, transparent) !important;
+}
+
+html:not([data-theme="berserkX"]) .app-shell [class*="text-red-"] {
+  color: var(--app-accent) !important;
+}
+
+html:not([data-theme="berserkX"]) .app-shell :is([class~="bg-red-600"], [class~="bg-red-700"], [class~="bg-red-800"], [class~="bg-red-900"], [class~="bg-red-900/80"], [class~="bg-red-900/95"]) {
+  background-color: var(--app-accent) !important;
+  color: var(--app-accent-text) !important;
+}
+
+html:not([data-theme="berserkX"]) .app-shell :is([class~="bg-red-900/10"], [class~="bg-red-900/20"], [class~="bg-red-900/30"], [class~="bg-red-900/40"]) {
+  background-color: color-mix(in srgb, var(--app-accent) 12%, transparent) !important;
+}
+
+html:not([data-theme="berserkX"]) .app-shell :is([class~="bg-red-600"], [class~="bg-red-700"], [class~="bg-red-800"], [class~="bg-red-900"]) :is(svg, [class~="text-white"], [class*="text-red-"]) {
+  color: var(--app-accent-text) !important;
+  stroke: currentColor;
+}
+
+html:not([data-theme="berserkX"]) .app-shell svg[class*="stroke-red-"] {
+  stroke: currentColor;
+}
+
+.app-shell :is(button, a, select, input, textarea):focus-visible {
+  outline: 2px solid var(--app-accent, #e54848);
+  outline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  .app-shell :is(input, select, textarea) {
+    font-size: 16px;
+  }
+
+  .app-shell button {
+    touch-action: manipulation;
+  }
+}
+
+html:not([data-theme="berserkX"]) .app-shell .berserk-font,
+html:not([data-theme="berserkX"]) .app-shell .blood-font {
+  font-family: inherit;
+  letter-spacing: inherit;
+  text-shadow: none;
 }
 
 .berserk-logo {

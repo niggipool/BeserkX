@@ -2,21 +2,23 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   User,
   Bell,
-  Moon,
   Shield,
   LogOut,
   ChevronRight,
   Camera,
   Lock,
+  Palette,
 } from "lucide-react";
 import API from "../api/axios";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
 
 const Settings = () => {
   const fileInputRef = useRef(null);
   const [selectedFile, setSelectedFile] = useState(null);
 
   const { user, updateProfile, changePassword } = useAuth();
+  const { theme, setTheme } = useTheme();
   useEffect(() => {
     if (user) {
       setName(user.name || "");
@@ -35,7 +37,6 @@ const Settings = () => {
 
   // SETTINGS
   const [notifications, setNotifications] = useState(false);
-  const [darkMode, setDarkMode] = useState(true);
 
   // OPEN/CLOSE
   const [showProfile, setShowProfile] = useState(false);
@@ -129,7 +130,7 @@ const Settings = () => {
       <div className="max-w-3xl mx-auto p-4 rounded-lg opacity-85 ">
         {/* HEADER */}
         <div className="mb-8">
-          <h1 className="text-3xl  text-red-700 berserk-font ">Settings</h1>
+          <h1 className="text-3xl   berserk-font ">Settings</h1>
           <p className="text-gray-400 mt-1">
             Manage your preferences and account
           </p>
@@ -357,6 +358,8 @@ const Settings = () => {
               </div>
 
               <button
+                aria-label="Workout notifications"
+                aria-pressed={notifications}
                 onClick={() => {
                   if (!notifications) {
                     enableNotifications();
@@ -376,31 +379,29 @@ const Settings = () => {
               </button>
             </div>
 
-            {/* DARK MODE */}
+            {/* THEME */}
             <div className={settingItem}>
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-xl bg-[#1a1a22]">
-                  <Moon size={18} />
+                  <Palette size={18} />
                 </div>
 
                 <div>
-                  <p className="font-medium">Dark Mode</p>
-                  <p className="text-sm text-gray-400">Toggle app appearance</p>
+                  <p className="font-medium">Theme</p>
+                  <p className="text-sm text-gray-400">Choose the app appearance</p>
                 </div>
               </div>
 
-              <button
-                onClick={() => setDarkMode(!darkMode)}
-                className={`w-12 h-6 rounded-full transition-all relative ${
-                  darkMode ? "bg-red-600" : "bg-gray-700"
-                }`}
+              <select
+                value={theme}
+                onChange={(event) => setTheme(event.target.value)}
+                aria-label="Choose theme"
+                className="rounded-lg border border-red-900/50 bg-[#1a1a22] px-3 py-2 text-sm outline-none focus:border-red-600"
               >
-                <div
-                  className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all ${
-                    darkMode ? "left-7" : "left-1"
-                  }`}
-                />
-              </button>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+                <option value="berserkX">BerserkX</option>
+              </select>
             </div>
           </div>
         </div>

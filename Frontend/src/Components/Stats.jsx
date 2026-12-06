@@ -9,6 +9,7 @@ import {
   CartesianGrid,
 } from "recharts";
 import API from "../api/axios";
+import { useTheme } from "../context/ThemeContext";
 
 // FORMAT DATE
 const formatDate = (date) => {
@@ -30,6 +31,7 @@ const getRepTicks = (max) => {
 };
 
 const Stats = () => {
+  const { label, isBerserkX } = useTheme();
   const [activeTab, setActiveTab] = useState("reps");
   const [workout, setWorkout] = useState([]);
 
@@ -38,7 +40,6 @@ const Stats = () => {
     try {
       const res = await API.get("/workouts");
       setWorkout(res.data);
-     
     } catch (err) {
       console.error(err);
     }
@@ -139,7 +140,7 @@ const Stats = () => {
         w-full
         relative
         bg-[#0a0a0a]
-        border border-red-900/60
+        border border-red-900/30
         rounded-2xl
         p-4 md:p-5=10
         text-white
@@ -149,10 +150,10 @@ const Stats = () => {
       {/* HEADER */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="text-2xl text-red-700 berserk-font">WAR STATS</h2>
+          <h2 className="text-2xl text-red-700 berserk-font">{label("stats")}</h2>
 
           <p className="text-xs text-gray-500 mt-1">
-            Every battle leaves a scar.
+            {isBerserkX ? "Every battle leaves a scar." : "Your activity at a glance."}
           </p>
         </div>
 
@@ -224,7 +225,7 @@ focus:ring-0
             text-gray-500 text-sm
           "
         >
-          No battle records yet.
+          {isBerserkX ? "No battle records yet." : "No workout records yet."}
         </div>
       ) : (
         <div

@@ -10,7 +10,7 @@ import Workouts from "./pages/Workouts";
 import Layout from "./Components/Layout";
 import Profile from "./pages/Profile";
 import SplashScreen from "./pages/SplashScreen";
-
+import Landing from "./pages/Landing";
 import Builder from "./pages/Builder";
 import MuscleBuilder from "./pages/MuscleBuilder";
 import Progress from "./pages/Progress";
@@ -18,6 +18,9 @@ import { registerSW } from "./serviceWorker";
 import Macros from "./pages/Macros";
 import Settings from "./pages/Settings";
 import InstallGuide from "./pages/InstallGuide";
+import { MacroProvider } from "./context/MacroContext";
+import { DiscoverUsers, PublicProfile } from "./pages/Social";
+import Routines from "./pages/Routines";
 
 function ProtectedRoute({ children, splashActive }) {
   const { user, loading } = useAuth();
@@ -66,40 +69,56 @@ const App = () => {
     );
   }
 
-  if (!isStandalone && isMobile) {
-    return <InstallGuide />;
-  }
   return (
-    <div>
+    <div className="app-shell">
       <Background />
+
       <Routes>
+        <Route
+          path="/"
+          element={
+            isStandalone ? (
+              <ProtectedRoute>
+                <Navigate to="/dashboard" replace />
+              </ProtectedRoute>
+            ) : (
+              <Landing />
+            )
+          }
+        />
+        <Route path="/install" element={<InstallGuide />} />
         <Route
           path="/signup"
           element={
-            <PublicRoute>
-              <Signup />
-            </PublicRoute>
+            isMobile && !isStandalone ? (
+              <Navigate to="/install" replace />
+            ) : (
+              <PublicRoute>
+                <Signup />
+              </PublicRoute>
+            )
+          }
+        />
+        <Route
+          path="/signin"
+          element={
+            isMobile && !isStandalone ? (
+              <Navigate to="/install" replace />
+            ) : (
+              <PublicRoute>
+                <Signin />
+              </PublicRoute>
+            )
           }
         />
 
         <Route
-          path="/signin"
-          element={
-            <PublicRoute>
-              <Signin />
-            </PublicRoute>
-          }
-        />
-        <Route
-          path="/"
           element={
             <ProtectedRoute>
               <Layout />
             </ProtectedRoute>
           }
         >
-          <Route index element={<Navigate to="/dashboard" replace />} />
-
           <Route
             path="/dashboard"
             element={
@@ -124,6 +143,10 @@ const App = () => {
               </ProtectedRoute>
             }
           />
+          <Route path="/profile/:username" element={<PublicProfile />} />
+          <Route path="/people" element={<DiscoverUsers />} />
+          <Route path="/routines" element={<Routines />} />
+          <Route path="/social-settings" element={<Navigate to="/profile" replace />} />
           <Route
             path="/settings"
             element={

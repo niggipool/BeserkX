@@ -1,6 +1,7 @@
 import express from "express";
 import { seedFromCSV } from "../controllers/excercisecontroller.js";
 import Exercise from "../models/exercise.js";
+import { escapeSearchTerm, rankExercises } from "../utils/exerciseSearch.js";
 
 const router = express.Router();
 const muscleGroups = {
@@ -92,31 +93,17 @@ router.get("/exercises/:muscle", async (req, res) => {
 });
 
 router.get("/exercises", async (req, res) => {
-  const { name = "" } = req.query;
+  const name = typeof req.query.name === "string" ? req.query.name.trim().replace(/\s+/g, " ").slice(0, 100) : "";
+  const limit = Math.min(50, Math.max(1, Number.parseInt(req.query.limit, 10) || 10));
+  if (!name) return res.json([]);
 
   try {
+    const words = name.split(" ");
     const result = await Exercise.find({
-      name: { $regex: name, $options: "i" },
-    }).limit(10);
+      $and: words.map((word) => ({ name: { $regex: escapeSearchTerm(word), $options: "i" } })),
+    }).lean();
 
-    const sorted = result.sort((a, b) => {
-      const aName = a.name.toLowerCase();
-      const bName = b.name.toLowerCase();
-      const query = name.toLowerCase();
-
-      // exact match first
-      if (aName === query) return -1;
-      if (bName === query) return 1;
-
-      // starts with query next
-      if (aName.startsWith(query) && !bName.startsWith(query)) return -1;
-      if (!aName.startsWith(query) && bName.startsWith(query)) return 1;
-
-      // otherwise keep default
-      return 0;
-    });
-
-    res.json(sorted);
+    res.json(rankExercises(result, name).slice(0, limit));
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

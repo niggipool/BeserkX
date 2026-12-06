@@ -1,0 +1,266 @@
+/* ==========================================================================
+   BerserkX Landing — supporting stylesheet
+   Import this once in Landing.jsx: `import "./Landing.css";`
+
+   This file only holds things Tailwind utilities can't express cleanly:
+   custom keyframes, font-face wiring, and the two theme token sets.
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap");
+
+:root {
+  --bx-black: #0a0908;
+  --bx-charcoal: #17151a;
+  --bx-charcoal-soft: #221f26;
+  --bx-crimson: #b3122e;
+  --bx-crimson-bright: #e2233f;
+  --bx-silver: #c7c9cf;
+  --bx-silver-dim: #8b8d94;
+
+  --bx-blue: #8c6a22; /* Main accent (gold bronze) */
+  --bx-gold: #d4af37; /* Bright gold */
+  --bx-white: #faf8f4; /* Warm ivory */
+  --bx-fog: #f2eee7; /* Warm background */
+
+  --bx-light-text: #1b1b1b;
+  --bx-light-muted: #666;
+  --bx-light-card: rgba(255, 255, 255, 0.75);
+}
+
+.bx-root {
+  font-family: "Inter", system-ui, sans-serif;
+  transition:
+    background-color 0.6s ease,
+    color 0.6s ease;
+}
+
+.bx-display {
+  font-family: "Cinzel", serif;
+  letter-spacing: 0.01em;
+}
+
+/* ---------- scroll & selection niceties ---------- */
+.bx-root {
+  scroll-behavior: smooth;
+}
+.bx-root ::selection {
+  background: var(--bx-crimson);
+  color: white;
+}
+
+/* ---------- ambient background layers ---------- */
+@keyframes bx-drift-a {
+  0% {
+    transform: translate3d(-6%, 0, 0) scale(1.05);
+  }
+  50% {
+    transform: translate3d(4%, -3%, 0) scale(1.15);
+  }
+  100% {
+    transform: translate3d(-6%, 0, 0) scale(1.05);
+  }
+}
+@keyframes bx-drift-b {
+  0% {
+    transform: translate3d(5%, 2%, 0) scale(1.1);
+  }
+  50% {
+    transform: translate3d(-5%, -2%, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(5%, 2%, 0) scale(1.1);
+  }
+}
+.bx-fog-a {
+  animation: bx-drift-a 38s ease-in-out infinite;
+}
+.bx-fog-b {
+  animation: bx-drift-b 46s ease-in-out infinite;
+}
+
+@keyframes bx-ember-rise {
+  0% {
+    transform: translateY(0) translateX(0) scale(1);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(-120vh) translateX(var(--drift, 20px)) scale(0.4);
+    opacity: 0;
+  }
+}
+.bx-ember {
+  animation-name: bx-ember-rise;
+  animation-timing-function: ease-in;
+  animation-iteration-count: infinite;
+}
+
+@keyframes bx-spark-flicker {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  10% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  20% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+.bx-spark {
+  animation: bx-spark-flicker 3.2s ease-in-out infinite;
+}
+
+@keyframes bx-cloud-drift {
+  0% {
+    transform: translateX(-8%);
+  }
+  100% {
+    transform: translateX(8%);
+  }
+}
+.bx-cloud {
+  animation: bx-cloud-drift 60s ease-in-out infinite alternate;
+}
+
+@keyframes bx-glow-pulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 12px currentColor);
+    opacity: 0.85;
+  }
+  50% {
+    filter: drop-shadow(0 0 34px currentColor);
+    opacity: 1;
+  }
+}
+.bx-glow-pulse {
+  animation: bx-glow-pulse 3.4s ease-in-out infinite;
+}
+
+@keyframes bx-float {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(var(--rot-a, -1.5deg));
+  }
+  50% {
+    transform: translateY(-16px) rotate(var(--rot-b, 1.5deg));
+  }
+}
+.bx-float {
+  animation: bx-float 7s ease-in-out infinite;
+}
+
+@keyframes bx-float-slow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+.bx-float-slow {
+  animation: bx-float-slow 9s ease-in-out infinite;
+}
+
+@keyframes bx-moon-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 60px 10px rgba(230, 225, 210, 0.35),
+      0 0 140px 40px rgba(230, 225, 210, 0.12);
+  }
+  50% {
+    box-shadow:
+      0 0 80px 16px rgba(230, 225, 210, 0.5),
+      0 0 180px 60px rgba(230, 225, 210, 0.18);
+  }
+}
+.bx-moon {
+  animation: bx-moon-glow 6s ease-in-out infinite;
+}
+
+/* ---------- button ripple ---------- */
+.bx-ripple {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.bx-ripple::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at var(--rx, 50%) var(--ry, 50%),
+    rgba(255, 255, 255, 0.35),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+.bx-ripple:hover::after {
+  opacity: 1;
+}
+
+/* ---------- shimmer sweep for cards / mockups ---------- */
+@keyframes bx-shimmer {
+  0% {
+    transform: translateX(-120%) skewX(-12deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-12deg);
+  }
+}
+.bx-shimmer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 30%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.14),
+    transparent
+  );
+  animation: bx-shimmer 5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .bx-fog-a,
+  .bx-fog-b,
+  .bx-ember,
+  .bx-spark,
+  .bx-cloud,
+  .bx-glow-pulse,
+  .bx-float,
+  .bx-float-slow,
+  .bx-moon,
+  .bx-shimmer::before {
+    animation: none !important;
+  }
+}
+
+/* ---------- focus visibility (accessibility floor) ---------- */
+.bx-root a:focus-visible,
+.bx-root button:focus-visible,
+.bx-root [tabindex]:focus-visible {
+  outline: 2px solid var(--bx-crimson-bright);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
