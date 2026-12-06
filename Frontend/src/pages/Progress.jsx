@@ -5,11 +5,15 @@ import { useTheme } from "../context/ThemeContext";
 
 const Progress = () => {
   const [workout, setWorkout] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const { label, isBerserkX } = useTheme();
 
   const getWorkout = async () => {
-    const res = await API.get("/workouts");
-    setWorkout(res.data);
+    setLoading(true); setLoadError("");
+    try { const res = await API.get("/workouts"); setWorkout([...res.data].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))); }
+    catch { setLoadError("Could not load your workout history."); }
+    finally { setLoading(false); }
   };
 
   useEffect(() => {
@@ -73,14 +77,16 @@ const Progress = () => {
       </div>
 
       {/* EMPTY */}
-      {workout.length === 0 && (
+      {loading && <p role="status">Loading workout history…</p>}
+      {loadError && <div role="alert"><p>{loadError}</p><button className="mt-3 rounded-lg border border-red-900 px-4 py-2" onClick={getWorkout}>Try again</button></div>}
+      {!loading && !loadError && workout.length === 0 && (
         <div className="flex items-center justify-center h-[60vh] ">
           <p className="text-gray-500 text-lg">{isBerserkX ? "No battles recorded yet..." : "No workouts recorded yet..."}</p>
         </div>
       )}
 
       {/* GRID */}
-      {workout.length > 0 && (
+      {!loading && !loadError && workout.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 opacity-75 md:opacity-100">
           {workout.map((w, i) => (
             <div
@@ -105,7 +111,7 @@ const Progress = () => {
                   {/* VOLUME */}
                   <div>
                     <p className="text-[10px] uppercase tracking-widest text-gray-500">
-                      Total Burden
+                      {label("totalVolume")}
                     </p>
 
                     <h2 className="text-red-700 font-bold">
@@ -123,9 +129,9 @@ const Progress = () => {
 
               {/* EXERCISES */}
               <div className="space-y-4">
-                {w.exercises.map((ex) => (
+                {w.exercises.map((ex, index) => (
                   <div
-                    key={ex.id}
+                    key={ex._id || index}
                     className="bg-[#121217] border border-red-900/20 rounded-xl p-3"
                   >
                     {/* Exercise Name */}
@@ -136,17 +142,17 @@ const Progress = () => {
                     {/* HEADER */}
                     {/* HEADER */}
                     <div className="grid grid-cols-[0.5fr_1fr_1fr_0.7fr] md:grid-cols-4 gap-2 md:gap-4 text-[10px] md:text-xs tracking-wider text-red-700/70 mb-2 px-1">
-                      <span className="text-center">Strike</span>
+                      <span className="text-center">{label("set")}</span>
 
                       <span className="text-center">
-                        {ex.sets.some((s) => s.duration) ? "KM" : "Hits"}
+                        {ex.sets.some((s) => s.duration) ? "KM" : label("reps")}
                       </span>
 
                       <span className="text-center">
-                        {ex.sets.some((s) => s.duration) ? "Time" : "Burden"}
+                        {ex.sets.some((s) => s.duration) ? "Time" : label("weight")}
                       </span>
 
-                      <span className="text-center">Mark</span>
+                      <span className="text-center">{label("completed")}</span>
                     </div>
 
                     {/* SETS */}

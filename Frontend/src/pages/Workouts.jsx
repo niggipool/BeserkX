@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import {
   CircleAlert,
-  Check,
   EllipsisVertical,
   X,
   Helicopter,
@@ -12,16 +11,32 @@ import { useRef } from "react";
 import SelectedExerciseCard from "../Components/SelectedExerciseCard";
 import { useLocation } from "react-router-dom";
 import Picker from "react-mobile-picker";
+import { useTheme } from "../context/ThemeContext";
+import { summarizeCompletedSets } from "../utils/workout";
 
 /* -------------------- Exercise Card -------------------- */
 const ExerciseCard = ({ exercise, updateExercise, onDelete, onDuplicate }) => {
-  const [setCount, setSetCount] = useState(1);
+  const { label } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [results, setResults] = useState([]);
   const [showDropdown, setShowDropdown] = useState(false);
   const dropdownRef = useRef(null);
   const [showDurationPicker, setShowDurationPicker] = useState(false);
+  const [restSeconds, setRestSeconds] = useState(exercise.restSeconds ?? 60);
+  const [restEnd, setRestEnd] = useState(null);
+  const [remaining, setRemaining] = useState(0);
+  useEffect(() => {
+    if (!restEnd) return;
+    const tick = () => {
+      const seconds = Math.max(0, Math.ceil((restEnd - Date.now()) / 1000));
+      setRemaining(seconds);
+      if (!seconds) setRestEnd(null);
+    };
+    tick();
+    const timer = setInterval(tick, 250);
+    return () => clearInterval(timer);
+  }, [restEnd]);
 
   const [duration, setDuration] = useState({
     hours: "0",
@@ -48,7 +63,7 @@ const ExerciseCard = ({ exercise, updateExercise, onDelete, onDuplicate }) => {
   });
 
   const addSet = () => {
-    if (!setInput.reps || !setInput.weight) return;
+    if (setInput.reps === "" || (isCardio && !setInput.weight)) return;
 
     const newSet = isCardio
       ? {
@@ -58,7 +73,7 @@ const ExerciseCard = ({ exercise, updateExercise, onDelete, onDuplicate }) => {
         }
       : {
           reps: Number(setInput.reps),
-          weight: Number(setInput.weight),
+          weight: Number(setInput.weight || 0),
           done: false,
         };
 
@@ -67,7 +82,6 @@ const ExerciseCard = ({ exercise, updateExercise, onDelete, onDuplicate }) => {
     updateExercise({ ...exercise, sets: newSets });
 
     setSetInput({ reps: "", weight: "" });
-    setSetCount(setCount + 1);
   };
 
   useEffect(() => {
@@ -138,7 +152,7 @@ const ExerciseCard = ({ exercise, updateExercise, onDelete, onDuplicate }) => {
           <div className=" w-full">
             <input
               type="text"
-              placeholder="Forge Technique..."
+              placeholder={label("searchExercise")}
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
@@ -236,13 +250,13 @@ const ExerciseCard = ({ exercise, updateExercise, onDelete, onDuplicate }) => {
       )}
 
       <div className="mb-3 grid grid-cols-[0.5fr_1fr_1fr_0.7fr] md:grid-cols-4 gap-2 md:gap-4 text-[10px] md:text-xs tracking-wider text-red-700 opacity-80 px-1">
-        <span className="text-center">STRIKE</span>
+        <span className="text-center">{label("set")}</span>
 
-        <span className="text-center">{isCardio ? "KM" : "HITS"}</span>
+        <span className="text-center">{isCardio ? "KM" : label("reps")}</span>
 
-        <span className="text-center">{isCardio ? "TIME" : "BURDEN"}</span>
+        <span className="text-center">{isCardio ? "TIME" : label("weight")}</span>
 
-        <span className="text-center">MARK</span>
+        <span className="text-center">{label("completed")}</span>
       </div>
 
       {/* Sets */}
@@ -253,37 +267,34 @@ const ExerciseCard = ({ exercise, updateExercise, onDelete, onDuplicate }) => {
         >
           <span className="text-center">{i + 1}.</span>
 
-          <input aria-label={`Set ${i + 1} ${isCardio ? "distance" : "reps"}`} type="number" min="0" step="any" value={set.reps} onChange={(e) => { const updatedSets = exercise.sets.map((item, index) => index === i ? { ...item, reps: Number(e.target.value) } : item); updateExercise({ ...exercise, sets: updatedSets }); }} className="bg-[#121217] w-full rounded text-center border border-red-900/40 py-1" />
+          <input aria-label={`Set ${i + 1} ${isCardio ? "distance" : "reps"}`} type="number" min="0" step="any" value={set.reps} onChange={(e) => { const updatedSets = exercise.sets.map((item, index) => index === i ? { ...item, reps: e.target.value } : item); updateExercise({ ...exercise, sets: updatedSets }); }} className="bg-[#121217] w-full rounded text-center border border-red-900/40 py-1" />
 
-          <input aria-label={`Set ${i + 1} ${isCardio ? "duration" : "weight"}`} type={isCardio ? "text" : "number"} min="0" step="any" value={isCardio ? set.duration || "" : set.weight ?? 0} onChange={(e) => { const updatedSets = exercise.sets.map((item, index) => index === i ? { ...item, [isCardio ? "duration" : "weight"]: isCardio ? e.target.value : Number(e.target.value) } : item); updateExercise({ ...exercise, sets: updatedSets }); }} className="bg-[#121217] w-full rounded text-center border border-red-900/40 py-1" />
+          <input aria-label={`Set ${i + 1} ${isCardio ? "duration" : "weight"}`} type={isCardio ? "text" : "number"} min="0" step="any" value={isCardio ? set.duration || "" : set.weight ?? ""} onChange={(e) => { const updatedSets = exercise.sets.map((item, index) => index === i ? { ...item, [isCardio ? "duration" : "weight"]: e.target.value } : item); updateExercise({ ...exercise, sets: updatedSets }); }} className="bg-[#121217] w-full rounded text-center border border-red-900/40 py-1" />
 
           <span className="flex items-center justify-center">
-            {set.done ? (
-              <Check className="text-red-700 drop-shadow-[0_0_6px_rgba(160,0,0,0.8)]" />
-            ) : (
               <input
                 type="checkbox"
-                checked={set.done}
+                aria-label={`Mark set ${i + 1} ${set.done ? "incomplete" : "complete"}`}
+                checked={!!set.done}
                 onChange={() => {
-                  const updatedSets = [...exercise.sets];
-
-                  updatedSets[i].done = true;
+                  if (!set.done && (set.reps === "" || (isCardio && !set.duration))) return;
+                  const updatedSets = exercise.sets.map((item, index) => index === i ? { ...item, done: !item.done } : item);
+                  if (!set.done && Number(restSeconds) > 0) setRestEnd(Date.now() + Number(restSeconds) * 1000);
 
                   updateExercise({
                     ...exercise,
                     sets: updatedSets,
                   });
                 }}
-                className="accent-red-900"
+                className="accent-red-900 w-6 h-6"
               />
-            )}
           </span>
         </div>
       ))}
 
       {/* Add Set */}
       <div className="grid grid-cols-[0.5fr_1fr_1fr_0.7fr] md:grid-cols-4 gap-2 md:gap-4 mt-4 items-center px-1">
-        <span className="text-center">{setCount}</span>
+        <span className="text-center">{exercise.sets.length + 1}</span>
 
         <input
           placeholder={isCardio ? "2.5" : "6"}
@@ -326,8 +337,13 @@ const ExerciseCard = ({ exercise, updateExercise, onDelete, onDuplicate }) => {
   py-2
   text-xs md:text-sm "
         >
-          + Strike
+          {label("addSet")}
         </button>
+      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
+        <label className="flex items-center gap-2">Rest (sec) <input aria-label="Rest time in seconds" type="number" min="0" max="3600" value={restSeconds} onChange={(e) => setRestSeconds(e.target.value)} className="bg-[#121217] border border-red-900/40 rounded px-2 py-1 w-20" /></label>
+        {restEnd && <span role="timer">Rest: {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}</span>}
+        {restEnd && <button type="button" className="underline min-h-10" onClick={() => setRestEnd(null)}>Skip rest</button>}
       </div>
       {showDurationPicker && (
         <div
@@ -383,9 +399,13 @@ const ExerciseCard = ({ exercise, updateExercise, onDelete, onDuplicate }) => {
 
 /* -------------------- Main Component -------------------- */
 const Workouts = () => {
+  const { label } = useTheme();
   const [showDialog, setShowDialog] = useState(false);
   const [workoutName, setWorkoutName] = useState("");
   const [error, setError] = useState("");
+  const [saveState, setSaveState] = useState("idle");
+  const [saveMessage, setSaveMessage] = useState("");
+  const savingRef = useRef(false);
   const [showWorkout, setShowWorkout] = useState(() => {
     return !!localStorage.getItem("workoutStart");
   });
@@ -469,6 +489,7 @@ const Workouts = () => {
       id: `${start}-${index}`,
       name: exercise.name,
       selectedExercise: { name: exercise.name, category: exercise.category },
+      restSeconds: exercise.restSeconds,
       sets: exercise.sets.map((set) => ({ ...set, done: false })),
     }));
     localStorage.setItem("workoutStart", String(start));
@@ -486,7 +507,7 @@ const Workouts = () => {
       setError(
         <span className="flex gap-1 items-center">
           <CircleAlert className="w-4 h-4" />
-          Name is requireda
+          Please enter a workout name.
         </span>,
       );
       return;
@@ -562,6 +583,9 @@ const Workouts = () => {
     setExercises((prev) => {
       const updated = prev.filter((ex) => ex.id !== id);
       localStorage.setItem("currentWorkout", JSON.stringify(updated));
+      const completed = updated.flatMap((ex) => ex.sets.filter((set) => set.done));
+      setSets(completed.length);
+      setVolume(completed.reduce((sum, set) => sum + Number(set.reps || 0) * Number(set.weight || 0), 0));
       return updated;
     });
   };
@@ -571,7 +595,7 @@ const Workouts = () => {
       const newExercise = {
         ...exercise,
         id: Date.now(),
-        sets: exercise.sets.map((s) => ({ ...s })),
+        sets: exercise.sets.map((s) => ({ ...s, done: false })),
         selectedExercise: exercise.selectedExercise,
       };
 
@@ -585,6 +609,10 @@ const Workouts = () => {
   };
 
   const endWorkout = async () => {
+    if (savingRef.current) return;
+    if (!exercises.some((exercise) => exercise.sets.some((set) => set.done))) { setSaveMessage("Complete at least one set before saving your workout."); return; }
+    if (exercises.some((exercise) => exercise.sets.some((set) => set.done && (set.reps === "" || (set.duration && !/^\d{1,2}:\d{2}:\d{2}$/.test(set.duration)))))) { setSaveMessage("Check completed sets and enter cardio duration as HH:MM:SS."); return; }
+    savingRef.current = true; setSaveState("saving"); setSaveMessage("");
     const cardioSeconds = exercises.reduce((total, ex) => {
       ex.sets.forEach((set) => {
         if (set.done && set.duration) {
@@ -599,7 +627,7 @@ const Workouts = () => {
     const workoutData = {
       workoutName,
       exercises,
-      volume,
+      volume: summarizeCompletedSets(exercises).volume,
       duration: elapsedTime + cardioSeconds * 1000,
     };
 
@@ -616,9 +644,10 @@ const Workouts = () => {
       localStorage.removeItem("workoutStart");
       localStorage.removeItem("currentWorkout");
       localStorage.removeItem("workoutName");
+      setSaveMessage("Workout saved to your progress.");
     } catch (err) {
-      console.error(err);
-    }
+      setSaveMessage("Could not save your workout. Your progress is still here; please try again.");
+    } finally { savingRef.current = false; setSaveState("idle"); }
   };
   const formatTime = (ms) => {
     const totalSeconds = Math.floor(ms / 1000);
@@ -681,13 +710,13 @@ const Workouts = () => {
       {/* HEADER */}
       <div className="flex flex-col p-6">
         <h1 className=" text-4xl  tracking-wide berserk-font leading-none">
-          BATTLE
-          <span className="mt-1 md:mt-0 block md:inline"> LOG</span>
+          {label("workoutLog")}
         </h1>
 
         <p className="text-gray-500 text-sm mt-1">
-          Every ritual begins with suffering.
+          {label("workoutIntro")}
         </p>
+        {saveMessage && <p role="status" className="mt-4 rounded-xl border border-red-900/30 bg-[#0b0b0f] p-3">{saveMessage}</p>}
 
         {!showWorkout && (
           <div className="flex justify-center items-center flex-1 min-h-[47vh] md:min-h- 0">
@@ -697,7 +726,7 @@ const Workouts = () => {
                 setShowDialog(true);
               }}
             >
-              Begin Ritual
+              {label("startWorkout")}
             </button>
           </div>
         )}
@@ -754,14 +783,15 @@ const Workouts = () => {
               onClick={addExercise}
               className="px-4 py-2 border border-red-900 bg-red-900/80 hover:bg-red-900"
             >
-              Forge Technique
+              {label("addExercise")}
             </button>
 
             <button
               className="px-4 py-2 border border-red-900 text-red-700 hover:bg-red-900/20"
               onClick={endWorkout}
+              disabled={saveState === "saving"}
             >
-              Seal Fate
+              {saveState === "saving" ? "Saving…" : label("finishWorkout")}
             </button>
           </div>
         </div>
@@ -771,14 +801,14 @@ const Workouts = () => {
       {showDialog && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 ">
           <div className="bg-[#0a0a0a] p-5 rounded-lg w-80 border border-red-900">
-            <h2 className="text-red-700 mb-4">NAME YOUR BATTLE</h2>
+            <h2 className="text-red-700 mb-4">{label("nameWorkout")}</h2>
 
             <form onSubmit={handleSubmit}>
               <input
                 value={workoutName}
                 onChange={(e) => setWorkoutName(e.target.value)}
                 className="w-full border px-3 py-2 mb-2 bg-[#121217] focus:outline-none focus:ring-0"
-                placeholder="e.g. Eclipse Training"
+                placeholder="e.g. Chest Day"
               />
 
               {error && <p className="text-red-500 text-sm">{error}</p>}

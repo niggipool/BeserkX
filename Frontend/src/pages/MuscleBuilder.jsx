@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import API from "../api/axios";
 import { ArrowLeft, ListFilterPlus, X } from "lucide-react";
 import { createPortal } from "react-dom";
+import { useTheme } from "../context/ThemeContext";
 
 const FilterModal = ({
   showFilter,
@@ -251,6 +252,7 @@ const FilterModal = ({
 };
 
 const MuscleBuilder = () => {
+  const { isBerserkX } = useTheme();
   const muscle = useParams().id;
 
   const [loading, setLoading] = useState(false);
@@ -332,7 +334,7 @@ const MuscleBuilder = () => {
       <div className="sticky top-0 z-50 py-1 mb-3">
         <input
           type="text"
-          placeholder="Search technique..."
+          placeholder={isBerserkX ? "Search techniques..." : "Search exercises..."}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="
@@ -354,7 +356,7 @@ const MuscleBuilder = () => {
 
       {/* STATES */}
       {exercises.length === 0 && !loading ? (
-        <p className="text-gray-500">No techniques discovered...</p>
+        <p className="text-gray-500">{isBerserkX ? "No techniques discovered..." : "No exercises found."}</p>
       ) : (
         <div className="grid grid-cols-2 md:flex md:flex-wrap gap-3 md:gap-6 pb-24">
           {filteredExercises.map((ex) => (

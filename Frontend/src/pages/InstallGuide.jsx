@@ -1,4 +1,7 @@
+import { useTheme } from "../context/ThemeContext";
+
 const InstallGuide = () => {
+  const { isBerserkX } = useTheme();
   const userAgent = navigator.userAgent.toLowerCase();
 
   const isIOS = /iphone|ipad|ipod/.test(userAgent) && !window.MSStream;
@@ -44,7 +47,7 @@ const InstallGuide = () => {
           </h1>
 
           <p className="text-gray-500 mt-3 text-sm tracking-[0.3em] uppercase">
-            The Struggle Continues
+            {isBerserkX ? "The Struggle Continues" : "Your workouts, wherever you go"}
           </p>
         </div>
 
@@ -115,7 +118,7 @@ const InstallGuide = () => {
         {/* FOOTER */}
         <div className="mt-8 text-center">
           <p className="text-xs text-gray-600 italic tracking-wide">
-            Carry the Brand onto your device.
+            {isBerserkX ? "Carry the Brand onto your device." : "Add the app to your home screen for quick access."}
           </p>
         </div>
       </div>

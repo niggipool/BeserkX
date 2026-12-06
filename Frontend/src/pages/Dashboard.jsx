@@ -276,7 +276,7 @@ const Dashboard = () => {
           <div className="flex justify-between items-center">
             <div>
               <p className="text-xs tracking-widest text-gray-500 uppercase">
-                Total Burden
+                {label("totalVolume")}
               </p>
 
               <h2 className="text-3xl font-bold mt-2">
@@ -368,7 +368,7 @@ const Dashboard = () => {
                   </div>
 
                   <p className="text-sm text-gray-500 mt-1">
-                    {ex.sets.length} strikes completed
+                    {ex.sets.length} {isBerserkX ? "strikes" : "sets"} completed
                   </p>
                 </div>
               );
@@ -380,15 +380,15 @@ const Dashboard = () => {
         <div className="bg-[#0b0b0f] border border-red-900/30 rounded-2xl p-6 flex flex-col justify-between">
           <div>
             <p className="text-xs uppercase tracking-[0.3em] text-red-700 mb-4">
-              Scripture
+              {isBerserkX ? "Scripture" : "Keep going"}
             </p>
 
             <h2 className="text-2xl leading-relaxed font-semibold">
-              “Struggle, endure, contend.”
+              {isBerserkX ? "“Struggle, endure, contend.”" : "“Progress is built one workout at a time.”"}
             </h2>
           </div>
 
-          <p className="text-gray-600 mt-6 text-sm">— Berserk</p>
+          {isBerserkX && <p className="text-gray-600 mt-6 text-sm">— Berserk</p>}
         </div>
       </div>
     </div>

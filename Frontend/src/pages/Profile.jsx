@@ -136,11 +136,12 @@ const Profile = () => {
 
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             <div className="bg-black/30 rounded-xl p-3">
-              <p className="text-xs text-gray-500">Weight</p>
+              <p className="text-xs text-gray-500">Weight (kg)</p>
 
               {editingStats ? (
                 <input
                   type="number"
+                  aria-label="Weight in kilograms"
                   value={statsForm.weight}
                   onChange={(e) =>
                     setStatsForm({
@@ -156,11 +157,12 @@ const Profile = () => {
             </div>
 
             <div className="bg-black/30 rounded-xl p-3">
-              <p className="text-xs text-gray-500">Height</p>
+              <p className="text-xs text-gray-500">Height (cm)</p>
 
               {editingStats ? (
                 <input
                   type="number"
+                  aria-label="Height in centimeters"
                   value={statsForm.height}
                   onChange={(e) =>
                     setStatsForm({
@@ -176,11 +178,12 @@ const Profile = () => {
             </div>
 
             <div className="bg-black/30 rounded-xl p-3">
-              <p className="text-xs text-gray-500">Age</p>
+              <p className="text-xs text-gray-500">Age (years)</p>
 
               {editingStats ? (
                 <input
                   type="number"
+                  aria-label="Age in years"
                   value={statsForm.age}
                   onChange={(e) =>
                     setStatsForm({
@@ -328,7 +331,7 @@ const Profile = () => {
             <div className="bg-black/40 border border-red-900/20 rounded-xl p-4">
               <p className="text-xs text-gray-500">GOAL CALORIES</p>
               <p className="text-xl font-bold text-red-700">
-                {goalCalories || "--"}
+                {goalCalories ? `${goalCalories} kcal/day` : "--"}
               </p>
             </div>
           </div>

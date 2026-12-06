@@ -347,7 +347,7 @@ const Macros = () => {
       transition
     "
             >
-              Add Ration
+              {isBerserkX ? "Add Ration" : "Add Meal"}
             </button>
           )}
         </div>
@@ -391,7 +391,7 @@ const Macros = () => {
 
       {/* QUOTE */}
       <p className="text-center text-zinc-500 italic mt-8">
-        "Strength is forged one meal at a time."
+        {isBerserkX ? "Strength is forged one meal at a time." : "Track your meals to stay on top of your goals."}
       </p>
       {showPortal && (
         <div className="fixed inset-0 z-[999] bg-black/80 backdrop-blur-sm flex items-center justify-center p-6">
@@ -408,7 +408,7 @@ const Macros = () => {
       "
           >
             <h2 className="text-2xl text-red-700 mb-6 text-center">
-              ADD RATION
+              {isBerserkX ? "Add Ration" : "Add Meal"}
             </h2>
 
             <div className="space-y-4">

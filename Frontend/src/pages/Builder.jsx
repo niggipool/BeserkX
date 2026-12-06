@@ -135,7 +135,7 @@ const Builder = () => {
                   transition-colors duration-300
                 "
               >
-                {m.label}
+                {isBerserkX ? m.label : m.key.charAt(0).toUpperCase() + m.key.slice(1)}
               </h2>
 
               {/* SMALL DECOR */}

@@ -16,6 +16,15 @@ router.post("/", async (req, res) => {
   try { const routine = await Routine.create({ ...allowedFields(req.body), owner: req.user._id }); res.status(201).json(routine); }
   catch (error) { res.status(error.name === "ValidationError" ? 400 : 500).json({ error: error.name === "ValidationError" ? "Check the routine name, exercises and sets." : "Could not save routine." }); }
 });
+router.post("/:id/duplicate", async (req, res) => {
+  if (!validId(req.params.id)) return res.status(404).json({ error: "Routine not found." });
+  try {
+    const source = await Routine.findOne({ _id: req.params.id, owner: req.user._id }).lean();
+    if (!source) return res.status(404).json({ error: "Routine not found." });
+    const copy = await Routine.create({ owner: req.user._id, originalCreator: source.originalCreator, name: `${source.name.slice(0, 93)} (copy)`, description: source.description, exercises: source.exercises, visibility: "private" });
+    res.status(201).json({ id: copy._id });
+  } catch { res.status(500).json({ error: "Could not duplicate routine." }); }
+});
 router.post("/:id/import", async (req, res) => {
   if (!validId(req.params.id)) return res.status(404).json({ error: "Routine not found." });
   try {
