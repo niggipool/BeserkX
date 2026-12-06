@@ -9,6 +9,10 @@ const userSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    username: { type: String, lowercase: true, trim: true, match: /^[a-z0-9_]{3,24}$/ },
+    bio: { type: String, maxlength: 280, default: "" },
+    profileVisibility: { type: String, enum: ["public", "private"], default: "public" },
+    shareWorkouts: { type: Boolean, default: true },
     email: {
       type: String,
       required: true,
@@ -50,6 +54,8 @@ const userSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
+
+userSchema.index({ username: 1 }, { unique: true, partialFilterExpression: { username: { $type: "string" } } });
 
 userSchema.pre("save", async function () {
   if (!this.isModified("password")) return;

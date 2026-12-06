@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
 import API from "../api/axios";
 import { Check, Clock3 } from "lucide-react";
+import { useTheme } from "../context/ThemeContext";
 
 const Progress = () => {
   const [workout, setWorkout] = useState([]);
+  const { label, isBerserkX } = useTheme();
 
   const getWorkout = async () => {
     const res = await API.get("/workouts");
@@ -62,18 +64,18 @@ const Progress = () => {
       {/* HEADER */}
       <div className="mb-8">
         <h1 className="text-4xl  tracking-wide berserk-font">
-          WAR RECORDS
+          {label("progress")}
         </h1>
 
         <p className="text-gray-500 text-sm mt-1">
-          Every battle leaves a scar.
+          {isBerserkX ? "Every battle leaves a scar." : "Review your completed workouts."}
         </p>
       </div>
 
       {/* EMPTY */}
       {workout.length === 0 && (
         <div className="flex items-center justify-center h-[60vh] ">
-          <p className="text-gray-500 text-lg">No battles recorded yet...</p>
+          <p className="text-gray-500 text-lg">{isBerserkX ? "No battles recorded yet..." : "No workouts recorded yet..."}</p>
         </div>
       )}
 

@@ -4,23 +4,27 @@ import Background from "./Background";
 import { useAuth } from "../context/AuthContext";
 import { LogOut, Menu } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTheme } from "../context/ThemeContext";
 
 const Layout = () => {
   const { pathname } = useLocation();
   const { logout } = useAuth();
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = React.useState(true);
+  const { label } = useTheme();
   const handleLogout = () => {
     logout();
     navigate("/signin");
   };
 
   const navItems = [
-    { name: "Battlefield", path: "/dashboard" },
-    { name: "Training Grounds", path: "/workouts" },
-    { name: "War Records", path: "/progress" },
-    { name: "Fuel of War", path: "/macros" },
-    { name: "Training Techniques", path: "/builder" },
+    { name: label("dashboard"), path: "/dashboard" },
+    { name: label("workouts"), path: "/workouts" },
+    { name: label("routines"), path: "/routines" },
+    { name: label("progress"), path: "/progress" },
+    { name: label("macros"), path: "/macros" },
+    { name: label("builder"), path: "/builder" },
+    { name: "Discover people", path: "/people" },
   ];
   useEffect(() => {
     const handleResize = () => {
@@ -41,7 +45,7 @@ const Layout = () => {
   }, []);
 
   return (
-    <div className="flex">
+    <div>
       {!isOpen && (
         <div className="fixed top-0 left-0 w-full h-14 bg-[#0a0a0a] border-b border-red-900 flex items-center px-1 z-50 md:hidden">
           <div className="flex px-3 py-2 mb-1 justify-between w-full">
@@ -53,6 +57,8 @@ const Layout = () => {
             </h1>
             <button
               onClick={() => setIsOpen(true)}
+              aria-label="Open navigation menu"
+              aria-expanded={isOpen}
               className="text-white text-xl"
             >
               <Menu />
@@ -74,10 +80,10 @@ const Layout = () => {
       {/* SIDEBAR */}
       <aside
         className={`
-    fixed left-0 top-0 h-screen w-64
+    fixed left-0 top-0 h-[100dvh] w-64 max-w-[85vw] overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch]
     bg-[#0a0a0a]
     text-gray-300
-    flex flex-col justify-between
+    flex flex-col
     border-r border-red-900
     shadow-[2px_0_20px_rgba(120,0,0,0.3)]
 
@@ -98,7 +104,7 @@ const Layout = () => {
   `}
       >
         {/* TOP LOGO */}
-        <div>
+        <div className="shrink-0">
           <div className="flex items-center px-6 py-4 border-b border-red-900">
             <img className="h-10 w-10 mr-2 " src="/b.svg" alt="" />
             <h1 className="text-2xl font-bold text-red-900 tracking-wide transition hover:text-red-600 hover:drop-shadow-[0_0_10px_rgba(120,0,0,0.8)] ">
@@ -113,9 +119,10 @@ const Layout = () => {
           <nav className="mt-4 flex flex-col gap-2 px-4">
             {navItems.map((item) => (
               <Link
-                onClick={() => setIsOpen(!isOpen)}
+                onClick={() => setIsOpen(false)}
                 key={item.path}
                 to={item.path}
+                aria-current={pathname === item.path ? "page" : undefined}
                 className={`flex items-center gap-3 px-4 py-2 rounded-md transition-all
                   ${
                     pathname === item.path
@@ -131,29 +138,29 @@ const Layout = () => {
         </div>
 
         {/* BOTTOM SECTION */}
-        <div className="px-4 py-4 border-t border-red-900 flex flex-col gap-2">
+        <div className="mt-auto shrink-0 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-red-900 flex flex-col gap-2">
           <button
             className="text-left px-4 py-2 hover:bg-red-800/30 rounded"
             onClick={() => {
-              (navigate("/profile"), setIsOpen(!isOpen));
+              (navigate("/profile"), setIsOpen(false));
             }}
           >
-            The Warrior
+            {label("profile")}
           </button>
           <button
             className="text-left px-4 py-2 hover:bg-red-800/30 rounded"
             onClick={() => {
-              (navigate("/settings"), setIsOpen(!isOpen));
+              (navigate("/settings"), setIsOpen(false));
             }}
           >
-            Forge Settings
+            {label("settings")}
           </button>
           <div className="flex items-center">
             <button
               onClick={handleLogout}
               className="flex items-center gap-2 px-4 py-2 text-red-700 hover:bg-red-900/40 rounded"
             >
-              Abandon the Struggle
+              {label("logout")}
               <LogOut className="w-5 h-5 stroke-red-700" />
             </button>
           </div>
@@ -162,17 +169,7 @@ const Layout = () => {
 
       {/* MAIN CONTENT */}
       <main
-        className=" fixed inset-0 pb-24 md:pb-0
-    min-h-screen text-white
-    overscroll-contain
-    [-webkit-overflow-scrolling:touch]
-    overflow-y-scroll overflow-x-hidden
-    scrollbar-hide
-    transition-all duration-300
-
-    pt-14 md:pt-0
-    md:ml-64
-  "
+        className="relative min-h-screen min-w-0 overflow-x-clip text-white pb-24 pt-14 md:ml-64 md:pb-0 md:pt-0"
       >
         <div className="">
           <motion.div

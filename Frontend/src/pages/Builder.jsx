@@ -1,5 +1,6 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import { useTheme } from "../context/ThemeContext";
 import {
   Dumbbell,
   Shield,
@@ -56,17 +57,17 @@ const MUSCLE_GROUPS = [
 
 const Builder = () => {
   const navigate = useNavigate();
+  const { label, isBerserkX } = useTheme();
 
   return (
     <div className="relative min-h-screen p-6 md:p-6 text-[#d4c8c8] overflow-hidden">
       {/* HEADER */}
       <div className="mb-6">
         <h1 className="text-4xl  tracking-wide berserk-font ">
-          TRAINING
-          <span className="block md:inline"> TECHNIQUES</span>
+          {label("builder")}
         </h1>
 
-        <p className="text-sm text-gray-500 mt-2">Choose your battlefield.</p>
+        <p className="text-sm text-gray-500 mt-2">{isBerserkX ? "Choose your battlefield." : "Choose a muscle group to explore."}</p>
       </div>
 
       {/* GRID */}

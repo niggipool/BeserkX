@@ -126,6 +126,7 @@ export const AuthProvider = ({ children }) => {
         updateProfile,
         changePassword,
         updateBodyStats,
+        loaduser,
       }}
     >
       {children}

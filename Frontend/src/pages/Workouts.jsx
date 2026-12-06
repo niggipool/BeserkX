@@ -70,28 +70,23 @@ const ExerciseCard = ({ exercise, updateExercise, onDelete, onDuplicate }) => {
     setSetCount(setCount + 1);
   };
 
-  const searchExercise = async (search) => {
-    if (!search.trim()) {
-      setResults([]);
-      return;
-    }
-    try {
-      const res = await API.get("/exercises", {
-        params: { name: search, limit: 10 },
-      });
-      setResults(res.data);
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
   useEffect(() => {
-    const delay = setTimeout(() => {
-      searchExercise(search);
+    const controller = new AbortController();
+    if (!search.trim() || !showDropdown) return () => controller.abort();
+    const delay = setTimeout(async () => {
+      try {
+        const res = await API.get("/exercises", {
+          params: { name: search, limit: 20 },
+          signal: controller.signal,
+        });
+        if (!controller.signal.aborted) setResults(res.data);
+      } catch (err) {
+        if (!controller.signal.aborted) console.error(err);
+      }
     }, 300);
 
-    return () => clearTimeout(delay);
-  }, [search]);
+    return () => { clearTimeout(delay); controller.abort(); };
+  }, [search, showDropdown]);
 
   useEffect(() => {
     if (showDurationPicker) {
@@ -147,9 +142,10 @@ const ExerciseCard = ({ exercise, updateExercise, onDelete, onDuplicate }) => {
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
-                updateExercise({ ...exercise, name: e.target.value });
-
-                searchExercise(e.target.value);
+                setResults([]);
+                setSelectedExercise(null);
+                setShowExerciseCard(false);
+                updateExercise({ ...exercise, name: e.target.value, selectedExercise: null });
                 setShowDropdown(true);
               }}
               className="bg-[#121217] px-3 py-2 rounded w-full border border-red-900/40 focus:ring-1 focus:ring-red-800 outline-none"
@@ -257,11 +253,9 @@ const ExerciseCard = ({ exercise, updateExercise, onDelete, onDuplicate }) => {
         >
           <span className="text-center">{i + 1}.</span>
 
-          <span className="text-center">{set.reps}</span>
+          <input aria-label={`Set ${i + 1} ${isCardio ? "distance" : "reps"}`} type="number" min="0" step="any" value={set.reps} onChange={(e) => { const updatedSets = exercise.sets.map((item, index) => index === i ? { ...item, reps: Number(e.target.value) } : item); updateExercise({ ...exercise, sets: updatedSets }); }} className="bg-[#121217] w-full rounded text-center border border-red-900/40 py-1" />
 
-          <span className="text-center">
-            {isCardio ? set.duration : set.weight}
-          </span>
+          <input aria-label={`Set ${i + 1} ${isCardio ? "duration" : "weight"}`} type={isCardio ? "text" : "number"} min="0" step="any" value={isCardio ? set.duration || "" : set.weight ?? 0} onChange={(e) => { const updatedSets = exercise.sets.map((item, index) => index === i ? { ...item, [isCardio ? "duration" : "weight"]: isCardio ? e.target.value : Number(e.target.value) } : item); updateExercise({ ...exercise, sets: updatedSets }); }} className="bg-[#121217] w-full rounded text-center border border-red-900/40 py-1" />
 
           <span className="flex items-center justify-center">
             {set.done ? (
@@ -466,6 +460,24 @@ const Workouts = () => {
       setSets(result.sets);
     }
   }, []);
+
+  useEffect(() => {
+    const routine = location.state?.routine;
+    if (!routine || localStorage.getItem("workoutStart")) return;
+    const start = Date.now();
+    const plannedExercises = routine.exercises.map((exercise, index) => ({
+      id: `${start}-${index}`,
+      name: exercise.name,
+      selectedExercise: { name: exercise.name, category: exercise.category },
+      sets: exercise.sets.map((set) => ({ ...set, done: false })),
+    }));
+    localStorage.setItem("workoutStart", String(start));
+    localStorage.setItem("workoutName", routine.name);
+    localStorage.setItem("currentWorkout", JSON.stringify(plannedExercises));
+    setWorkoutName(routine.name); setExercises(plannedExercises); setStartTime(start);
+    setTimerRunning(true); setShowWorkout(true); setElapsedTime(0); setVolume(0); setSets(0);
+    window.history.replaceState({ ...window.history.state, usr: null }, "");
+  }, [location.state]);
 
   const handleSubmit = (e) => {
     e.preventDefault();

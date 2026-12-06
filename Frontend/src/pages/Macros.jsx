@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import { useMacros } from "../context/MacroContext";
 import API from "../api/axios";
 import { useNavigate } from "react-router-dom";
+import { useTheme } from "../context/ThemeContext";
 
 const MacroBar = ({ title, current, goal }) => {
   const percentage = Math.min((current / goal) * 100, 100);
@@ -39,11 +40,12 @@ const Macros = () => {
   const { user } = useAuth();
 
   const navigate = useNavigate();
+  const { label, isBerserkX } = useTheme();
   useEffect(() => {
     if (!user) return;
 
     if (!user.bodyProfileCompleted) {
-      alert("Complete your Warrior Stats before using Macros.");
+      alert(`Complete your ${label("bodyStats")} before using ${label("macros")}.`);
       navigate("/profile");
     }
   }, [user, navigate]);
@@ -180,10 +182,10 @@ const Macros = () => {
     <div className="min-h-screen p-6 text-[#d4c8c8] ">
       {/* HEADER */}
       <div className="mb-6">
-        <h1 className="berserk-font text-4xl ">FUEL OF WAR</h1>
+        <h1 className="berserk-font text-4xl ">{label("macros")}</h1>
 
         <p className="text-zinc-500 mt-2">
-          A warrior marches on what he consumes.
+          {isBerserkX ? "A warrior marches on what he consumes." : "Track your daily nutrition and goals."}
         </p>
       </div>
 
@@ -212,7 +214,7 @@ const Macros = () => {
         </button>
 
         <div className="text-center">
-          <p className="text-red-700 text-sm">FUEL LOG</p>
+          <p className="text-red-700 text-sm">{label("foodLog")}</p>
 
           <h2 className="text-lg font-bold">
             {selectedDate.toLocaleDateString("en-IN", {
@@ -307,7 +309,7 @@ const Macros = () => {
 
       {/* MACROS */}
       <div className="bg-[#0b0b0f] border border-red-900/40 rounded-2xl p-6 mb-8">
-        <h2 className="text-xl text-red-700 mb-6">Today's Rations</h2>
+          <h2 className="text-xl text-red-700 mb-6">Today's {isBerserkX ? "Rations" : "Meals"}</h2>
 
         <div className="space-y-6">
           <MacroBar
@@ -331,7 +333,7 @@ const Macros = () => {
       {/* FOOD LIST */}
       <div className="bg-[#0b0b0f] border border-red-900/40 rounded-2xl p-6">
         <div className="flex justify-between items-center mb-6">
-          <h2 className="text-xl text-red-700">Rations Logged</h2>
+          <h2 className="text-xl text-red-700">{isBerserkX ? "Rations Logged" : "Meals Logged"}</h2>
 
           {isToday && (
             <button

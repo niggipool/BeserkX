@@ -5,6 +5,7 @@ import API from "../api/axios";
 import { useNavigate } from "react-router-dom";
 import { differenceInCalendarDays } from "date-fns";
 import { useMacros } from "../context/MacroContext";
+import { useTheme } from "../context/ThemeContext";
 
 const Dashboard = () => {
   const { todayMacros, getTodayMacros } = useMacros();
@@ -12,6 +13,7 @@ const Dashboard = () => {
   const [workout, setWorkout] = useState([]);
   const navigate = useNavigate();
   const [streak, setStreak] = useState(0);
+  const { label, isBerserkX } = useTheme();
 
   const getWorkout = async () => {
     const res = await API.get("/workouts");
@@ -124,7 +126,7 @@ const Dashboard = () => {
 
         <div className="relative z-10">
           <p className="text-red-700 tracking-[0.3em] text-xs uppercase mb-3">
-            The Struggle Continues
+            {isBerserkX ? "The Struggle Continues" : "Your fitness overview"}
           </p>
 
           <h1 className="  tracking-wide text-4xl font-bold leading-tight berserk-font">
@@ -136,8 +138,9 @@ const Dashboard = () => {
           </h1>
 
           <p className="text-gray-500 mt-4 max-w-xl">
-            Every rep is another swing against fate. Continue your ascent
-            through the battlefield.
+            {isBerserkX
+              ? "Every rep is another swing against fate. Continue your ascent through the battlefield."
+              : "Keep building consistency one workout at a time."}
           </p>
 
           <div className="flex gap-4 mt-8 flex-wrap">
@@ -151,14 +154,14 @@ const Dashboard = () => {
               }
               className="px-5 py-3 bg-red-900 hover:bg-red-800 rounded-xl transition shadow-[0_0_20px_rgba(120,0,0,0.5)]"
             >
-              Begin Battle
+              {isBerserkX ? "Begin Battle" : "Start Workout"}
             </button>
 
             <button
               onClick={() => navigate("/progress")}
               className="px-5 py-3 border border-red-900 hover:bg-red-900/20 rounded-xl transition"
             >
-              View War Records
+              View {label("progress")}
             </button>
           </div>
         </div>
@@ -197,7 +200,7 @@ const Dashboard = () => {
                 {/* LEFT */}
                 <div>
                   <p className="text-xs tracking-widest text-gray-500 uppercase">
-                    Fuel Of War
+                    {label("macros")}
                   </p>
 
                   <h2 className="text-3xl font-bold mt-2">
@@ -223,7 +226,7 @@ const Dashboard = () => {
                 {/* RIGHT */}
                 <div className="md:text-right">
                   <div className="text-red-700 text-sm mb-3">
-                    Review Rations →
+                    {isBerserkX ? "Review Rations" : "Review nutrition"} →
                   </div>
 
                   <div className="w-full md:w-40 h-3 bg-black/40 rounded-full overflow-hidden border border-red-900/20">
@@ -254,7 +257,7 @@ const Dashboard = () => {
           <div className="flex justify-between items-center">
             <div>
               <p className="text-xs tracking-widest text-gray-500 uppercase">
-                Battles
+                {label("activity")}
               </p>
 
               <h2 className="text-3xl font-bold mt-2">
@@ -327,7 +330,7 @@ const Dashboard = () => {
         {/* RECENT BATTLE */}
         <div className="xl:col-span-2 bg-[#0b0b0f] border border-red-900/30 rounded-2xl p-6">
           <div className="flex justify-between items-center mb-5">
-            <h2 className="text-xl text-red-700">Latest Battle</h2>
+            <h2 className="text-xl text-red-700">{label("latestWorkout")}</h2>
 
             {workout.length > 0 ? (
               <div className="flex gap-4 items-center">
@@ -342,7 +345,7 @@ const Dashboard = () => {
             ) : (
               <span className="text-xs text-gray-500">
                 {" "}
-                No records of struggle
+                {isBerserkX ? "No records of struggle" : "No workouts recorded"}
               </span>
             )}
           </div>

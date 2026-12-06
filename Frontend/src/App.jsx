@@ -19,6 +19,8 @@ import Macros from "./pages/Macros";
 import Settings from "./pages/Settings";
 import InstallGuide from "./pages/InstallGuide";
 import { MacroProvider } from "./context/MacroContext";
+import { DiscoverUsers, PublicProfile } from "./pages/Social";
+import Routines from "./pages/Routines";
 
 function ProtectedRoute({ children, splashActive }) {
   const { user, loading } = useAuth();
@@ -68,7 +70,7 @@ const App = () => {
   }
 
   return (
-    <div>
+    <div className="app-shell">
       <Background />
 
       <Routes>
@@ -141,6 +143,10 @@ const App = () => {
               </ProtectedRoute>
             }
           />
+          <Route path="/profile/:username" element={<PublicProfile />} />
+          <Route path="/people" element={<DiscoverUsers />} />
+          <Route path="/routines" element={<Routines />} />
+          <Route path="/social-settings" element={<Navigate to="/profile" replace />} />
           <Route
             path="/settings"
             element={
